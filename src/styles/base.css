@@ -20,6 +20,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; background: none; border: 0; padding: 0; }
 a { color: inherit; text-decoration: none; }
 h1, h2, h3, h4, p { margin: 0; }
+h1, h2, h3, h4 { font-weight: 560; }
+b, strong, th { font-weight: 560; }
 h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; line-height: 1.12; text-wrap: balance; }
 p { text-wrap: pretty; }
 ul, ol { margin: 0; padding: 0; }
@@ -39,7 +41,7 @@ table { border-collapse: collapse; width: 100%; }
 }
 .skip-link {
   position: fixed; left: 12px; top: -60px; z-index: 100;
-  background: var(--brand); color: var(--brand-ink); padding: 10px 14px; border-radius: 10px; font-weight: 600;
+  background: var(--brand); color: var(--brand-ink); padding: 10px 14px; border-radius: 10px; font-weight: 520;
   transition: top 0.2s var(--ease);
 }
 .skip-link:focus { top: 12px; }

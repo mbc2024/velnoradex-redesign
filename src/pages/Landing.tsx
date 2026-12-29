@@ -121,7 +121,7 @@ function Products() {
           <Link to="/markets" className="card card--link bento__item bento__item--wide">
             <div className="bento__head"><span className="bento__icon"><Target /></span><div><h3>Predict</h3><p>Buy Yes or No on sport, crypto and world events. Prices move with the crowd.</p></div></div>
             <div className="bento__demo">
-              <p className="clamp-2" style={{ fontWeight: 600 }}>{m.question}</p>
+              <p className="clamp-2" style={{ fontWeight: 520 }}>{m.question}</p>
               {m.outcomes.slice(0, 3).map((o) => (
                 <div key={o.label} className="stack" style={{ gap: 4 }}>
                   <div className="row between" style={{ fontSize: 14 }}><span>{o.label}</span><strong className="num">{o.chance}%</strong></div>
