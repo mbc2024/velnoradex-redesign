@@ -28,8 +28,8 @@ export default function Perps() {
     <>
       <div className="page-head">
         <div>
-          <h1>Trade</h1>
-          <p>Go long or short on crypto, stocks, indices and commodities with up to 50x leverage.</p>
+          <h1>Perps</h1>
+          <p>Trade crypto, stocks, indices and commodities with up to 50x leverage.</p>
         </div>
         <dl className="head-stats">
           <div><dt>24h volume</dt><dd className="num">{usdCompact(totals.vol)}</dd></div>

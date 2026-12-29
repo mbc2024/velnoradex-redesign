@@ -6,11 +6,11 @@ import { Sparkline } from '../components/ui';
 import { cx } from '../lib/format';
 
 const FAQ = [
-  ['Do I need an invite?', 'Yes. VelnoraDex is invite-only. Open your friend’s link, or enter their code when you connect your wallet for the first time.'],
-  ['Which coins can I pay with?', 'USDT, USDC and other major coins from BNB Chain, Ethereum, Base, Solana or Polygon. You get VLX at the market price, with no markup.'],
-  ['How are rewards paid?', 'Staking and team rewards are worked out every day and paid in VLX. You can take them out daily.'],
-  ['Are the daily rates guaranteed?', 'No. Daily rates are targets, not promises. They are paid from the rewards reserve, and the app always shows what the reserve is paying today.'],
-  ['Can I sell my VLX?', `Selling opens with the liquidity pool on 2 Jan 2027, 11:00 UTC. Until then VLX is sold at a fixed launch price; afterwards the price follows the pool.`],
+  ['Do I need an invite?', 'Yes. Open the link a member shared with you, or enter their code when you join.'],
+  ['Which coins can I pay with?', 'USDT, USDC and other major coins on BNB Chain, Ethereum, Base, Arbitrum, Solana and Polygon. They arrive as dollars through a bridge, with a small fee.'],
+  ['How are rewards paid?', 'Always in VLX, never in USDT or USDC. Claim them, restake them, or withdraw them.'],
+  ['Are the daily rates guaranteed?', 'No. They are targets paid from the rewards reserve. The app shows what the reserve is paying each day.'],
+  ['Can I sell my VLX?', 'Any time, on the VLX/pUSD pool. A 5% sale tax applies, and you can receive the money as any coin on any chain.'],
 ];
 
 export default function Landing() {
@@ -20,13 +20,12 @@ export default function Landing() {
       <Products />
       <Steps />
       <Plans />
-      <Team />
-      <Withdraw />
+      <TeamAndWithdraw />
       <Start />
-      <section className="section" id="faq" aria-labelledby="faq-h">
-        <div className="section__in narrow">
+      <section className="section section--alt" id="faq" aria-labelledby="faq-h">
+        <div className="section__in faq-split">
           <h2 id="faq-h" className="section__title">Questions</h2>
-          <div className="faq" style={{ marginTop: 28 }}>
+          <div className="faq">
             {FAQ.map(([q, a]) => (
               <details key={q}><summary>{q}<Plus aria-hidden="true" /></summary><p>{a}</p></details>
             ))}
@@ -42,7 +41,6 @@ export default function Landing() {
             </div>
             <div className="row wrap">
               <Link to="/token" className="btn btn--primary btn--lg">See VLX<ArrowRight /></Link>
-              <Link to="/home" className="btn btn--secondary btn--lg">Look around</Link>
             </div>
           </div>
           <p className="faint" style={{ fontSize: 13, marginTop: 16 }}>Crypto prices go up and down, and you can lose money. Rewards depend on the rewards reserve and are not guaranteed. Not available in restricted countries.</p>
@@ -64,17 +62,16 @@ function Hero() {
       <div className="hero__glow" aria-hidden="true" />
       <div className="hero__in">
         <div className="hero__copy">
-          <span className="badge badge--brand"><Sparkles />One balance for everything</span>
-          <h1>Predict, trade, play <span className="gradient-text">and earn in VLX.</span></h1>
-          <p className="hero__lead">Bring any coin from any chain. Use it on predictions, perps and fantasy contests, stake VLX, grow a team, and get every reward in VLX.</p>
+                    <h1>One wallet for predictions, trading, <span className="gradient-text">fantasy and VLX.</span></h1>
+          <p className="hero__lead">Bring any coin from any chain. Stake VLX, grow a team and earn every reward in VLX.</p>
           <div className="row wrap" style={{ gap: 12 }}>
-            <Link to="/home" className="btn btn--primary btn--lg">Open the app<ArrowRight /></Link>
+            <Link to="/home" className="btn btn--primary btn--lg">Look around<ArrowRight /></Link>
             <a href="#how" className="btn btn--secondary btn--lg">How VLX works</a>
           </div>
           <dl className="hero__facts">
-            <div><dt>Smallest buy</dt><dd>$1</dd></div>
-            <div><dt>Pay with</dt><dd>Any coin, any chain</dd></div>
-            <div><dt>Rewards</dt><dd>Daily, in VLX</dd></div>
+            <div><dt>smallest buy</dt><dd>$1</dd></div>
+            <div><dt>on any chain</dt><dd>Any coin</dd></div>
+            <div><dt>rewards in VLX</dt><dd>Daily</dd></div>
           </dl>
         </div>
 
@@ -93,7 +90,7 @@ function Hero() {
           <div className="swap__box">
             <span className="label">You get about</span>
             <div className="swap__amount num" aria-live="polite">{Math.floor(vlx).toLocaleString()} <span className="gradient-text">VLX</span></div>
-            <span className="faint" style={{ fontSize: 13 }}>at a sample price of ${VLX.samplePrice}</span>
+            <span className="faint" style={{ fontSize: 13 }}>staked for {p.name === 'Flexible' ? 'flexible' : p.name}, rewards paid daily in VLX</span>
           </div>
           <fieldset className="swap__plans">
             <legend className="label">Stake for</legend>
@@ -105,7 +102,7 @@ function Hero() {
             <span>Target reward</span>
             <strong className="num">≈ {(vlx * p.rate / 100).toFixed(2)} VLX / day</strong>
           </div>
-          <p className="hint">Example only. Daily rates are targets, not promises.</p>
+          <p className="hint">Example at a sample price of ${VLX.samplePrice}. Daily rates are targets, not promises.</p>
         </form>
       </div>
     </section>
@@ -118,9 +115,8 @@ function Products() {
   return (
     <section className="section" aria-labelledby="prod-h">
       <div className="section__in">
-        <p className="eyebrow">Four things, one balance</p>
-        <h2 id="prod-h" className="section__title">Add money once. Use it everywhere.</h2>
-        <p className="section__lead">Winnings and rewards land back in the same place, so there’s nothing to move around.</p>
+        <h2 id="prod-h" className="section__title">Four things, one balance</h2>
+        <p className="section__lead">Add money once and use it everywhere. Winnings and rewards land back in the same place.</p>
         <div className="bento">
           <Link to="/markets" className="card card--link bento__item bento__item--wide">
             <div className="bento__head"><span className="bento__icon"><Target /></span><div><h3>Predict</h3><p>Buy Yes or No on sport, crypto and world events. Prices move with the crowd.</p></div></div>
@@ -135,14 +131,14 @@ function Products() {
             </div>
           </Link>
           <Link to="/perps" className="card card--link bento__item">
-            <div className="bento__head"><span className="bento__icon"><CandlestickChart /></span><div><h3>Trade</h3><p>Go long or short on BTC, ETH and more.</p></div></div>
+            <div className="bento__head"><span className="bento__icon"><CandlestickChart /></span><div><h3>Trade</h3><p>Go long or short on BTC, ETH and more, from the same balance.</p></div></div>
             <div className="bento__demo">
               <div className="row between"><strong>BTC-USD</strong><span className="badge badge--up num">+{PERPS[0].change}%</span></div>
               <Sparkline data={btc} width={280} height={70} />
             </div>
           </Link>
           <Link to="/fantasy" className="card card--link bento__item">
-            <div className="bento__head"><span className="bento__icon"><Trophy /></span><div><h3>Play</h3><p>Build fantasy teams for live cricket and football.</p></div></div>
+            <div className="bento__head"><span className="bento__icon"><Trophy /></span><div><h3>Play</h3><p>Build fantasy teams for live cricket and football and climb the table.</p></div></div>
             <div className="bento__demo pitch" aria-hidden="true">{Array.from({ length: 11 }, (_, i) => <span key={i} className={cx('pitch__p', i === 3 && 'c', i === 6 && 'vc')} />)}</div>
           </Link>
           <Link to="/token" className="card card--link bento__item bento__item--wide">
@@ -167,8 +163,7 @@ function Steps() {
   return (
     <section className="section section--alt" id="how" aria-labelledby="how-h">
       <div className="section__in">
-        <p className="eyebrow">How VLX works</p>
-        <h2 id="how-h" className="section__title">Buy, stake, earn, withdraw.</h2>
+        <h2 id="how-h" className="section__title">How VLX works</h2>
         <ol className="steps">
           {steps.map(([t, d, Icon], i) => (
             <li key={t} className="step">
@@ -185,86 +180,60 @@ function Steps() {
 }
 
 function Plans() {
-  const [amount, setAmount] = useState(500);
-  const [plan, setPlan] = useState('90');
-  const p = PLANS.find((x) => x.id === plan)!;
-  const daily = amount * p.rate / 100;
   return (
     <section className="section" aria-labelledby="plans-h">
       <div className="section__in split">
         <div>
-          <p className="eyebrow">Staking plans</p>
-          <h2 id="plans-h" className="section__title">Stake on the plan that fits you.</h2>
-          <p className="section__lead">Daily rates are targets, not promises. They’re paid from the rewards reserve, and the app always shows what the reserve is paying today.</p>
-          <div className="plan-list" role="radiogroup" aria-label="Plan">
-            {PLANS.map((x) => (
-              <button key={x.id} role="radio" aria-checked={x.id === plan} className={cx('plan', x.id === plan && 'selected')} onClick={() => setPlan(x.id)}>
-                <span><strong>{x.name}</strong><span className="faint">{x.lock}</span></span>
-                <span className="num plan__rate">{x.rate.toFixed(1)}%<small>/day target</small></span>
-              </button>
-            ))}
-          </div>
+          <h2 id="plans-h" className="section__title">Stake on the plan that fits you</h2>
+          <p className="section__lead">Daily rates are targets, not promises. They are paid from the rewards reserve, and the app always shows what the reserve is paying today.</p>
         </div>
-        <div className="card card--pad calc">
-          <h3 style={{ fontSize: 20 }}>Estimate your rewards</h3>
-          <label className="field">
-            <span className="row between"><span className="label">Amount staked</span><strong className="num">${amount.toLocaleString()}</strong></span>
-            <input type="range" min={10} max={10000} step={10} value={amount} onChange={(e) => setAmount(+e.target.value)} />
-          </label>
-          <div className="calc__grid">
-            <div><span className="stat__label">Per day</span><span className="stat__value num">${daily.toFixed(2)}</span></div>
-            <div><span className="stat__label">Per 30 days</span><span className="stat__value num">${(daily * 30).toFixed(2)}</span></div>
-            <div><span className="stat__label">Plan</span><span className="stat__value" style={{ fontSize: 20 }}>{p.name}</span></div>
-            <div><span className="stat__label">Earnings cap</span><span className="stat__value num" style={{ fontSize: 20 }}>${(amount * 3).toLocaleString()}</span></div>
-          </div>
-          <p className="hint">Target rate, paid in VLX at the day’s price. Earnings stop at 3× your stake (7× while you have an active invite).</p>
+        <div className="card plan-table">
+          <table className="table">
+            <thead><tr><th>Plan</th><th>Lock</th><th className="r">Target a day</th></tr></thead>
+            <tbody>
+              {PLANS.map((x) => (
+                <tr key={x.id}>
+                  <td><strong>{x.name}</strong></td>
+                  <td className="muted">{x.lock}</td>
+                  <td className="r"><span className="plan-rate num">{x.rate.toFixed(1)}%</span><span className="plan-bar" aria-hidden="true"><span style={{ width: `${x.rate * 100}%` }} /></span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
   );
 }
 
-function Team() {
+function TeamAndWithdraw() {
+  const icons = [<Users key="u" />, <Sparkles key="s" />, <Gem key="g" />, <Layers key="l" />];
   return (
-    <section className="section section--alt" aria-labelledby="team-h">
-      <div className="section__in">
-        <p className="eyebrow">Team rewards</p>
-        <h2 id="team-h" className="section__title">Grow a team, share the rewards.</h2>
-        <div className="grid-4" style={{ marginTop: 32 }}>
-          {TEAM_REWARDS.map((t, i) => (
-            <article key={t.title} className="card card--pad">
-              <span className="bento__icon" style={{ marginBottom: 16 }}>{[<Users key="u" />, <Sparkles key="s" />, <Gem key="g" />, <Layers key="l" />][i]}</span>
-              <h3 style={{ fontSize: 18, marginBottom: 8 }}>{t.title}</h3>
-              <p className="muted" style={{ fontSize: 14.5 }}>{t.body}</p>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Withdraw() {
-  const [i, setI] = useState(4);
-  const s = WITHDRAW_STEPS[i];
-  return (
-    <section className="section" aria-labelledby="wd-h">
-      <div className="section__in split">
+    <section className="section section--alt" aria-label="Team rewards and withdrawals">
+      <div className="section__in tw-split">
         <div>
-          <p className="eyebrow">Withdrawals</p>
-          <h2 id="wd-h" className="section__title">Withdraw on your terms.</h2>
-          <p className="section__lead">Choose how fast you want your rewards. The longer you wait, the less is deducted. Payouts arrive a little every day.</p>
+          <h2 id="team-h" className="section__title">Grow a team, share the rewards</h2>
+          <ul className="team-list">
+            {TEAM_REWARDS.map((t, i) => (
+              <li key={t.title}>
+                <span className="bento__icon">{icons[i]}</span>
+                <div><h3>{t.title}</h3><p className="muted">{t.body}</p></div>
+              </li>
+            ))}
+          </ul>
         </div>
-        <div className="card card--pad">
-          <label className="field">
-            <span className="label">Wait before withdrawing</span>
-            <input type="range" min={0} max={4} step={1} value={i} onChange={(e) => setI(+e.target.value)} aria-valuetext={`${s.label}, ${s.fee}% deducted`} />
-          </label>
-          <div className="wd-scale" aria-hidden="true">{WITHDRAW_STEPS.map((w, k) => <span key={w.days} className={k === i ? 'on' : ''}>{w.label}</span>)}</div>
-          <div className="wd-result">
-            <div><span className="stat__label">Deducted</span><span className={cx('stat__value num', s.fee === 0 ? 'up' : '')}>{s.fee === 0 ? 'None' : `${s.fee}%`}</span></div>
-            <div><span className="stat__label">You receive from $100</span><span className="stat__value num">${100 - s.fee}</span></div>
-          </div>
+        <div>
+          <h2 id="wd-h" className="section__title">Withdraw on your terms</h2>
+          <p className="section__lead">Choose how fast you want your rewards. The longer you wait, the less is deducted. Payouts arrive a little every day.</p>
+          <ol className="wd-steps wd-steps--land">
+            {WITHDRAW_STEPS.map((w) => (
+              <li key={w.days} className={cx('wd-step', w.fee === 0 && 'best')}>
+                <span className="faint">{w.label}</span>
+                <strong className="num">{w.fee === 0 ? 'None' : `${w.fee}%`}</strong>
+              </li>
+            ))}
+          </ol>
+          <p className="hint" style={{ marginTop: 12 }}>Deducted from the amount you withdraw.</p>
         </div>
       </div>
     </section>
@@ -278,14 +247,13 @@ function Start() {
     ['Buy VLX with any coin', 'USDT, USDC and more from BNB Chain, Ethereum, Base, Solana or Polygon.'],
   ];
   return (
-    <section className="section section--alt" aria-labelledby="start-h">
+    <section className="section" aria-labelledby="start-h">
       <div className="section__in">
-        <p className="eyebrow">Get started</p>
-        <h2 id="start-h" className="section__title">Start in three steps.</h2>
+        <h2 id="start-h" className="section__title">Start in three steps</h2>
         <ol className="grid-3" style={{ marginTop: 32, listStyle: 'none' }}>
           {steps.map(([t, d], i) => (
             <li key={t} className="card card--pad start">
-              <span className="start__n num">0{i + 1}</span>
+              <span className="start__n num">{i + 1}</span>
               <h3>{t}</h3>
               <p className="muted">{d}</p>
             </li>

@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router';
 import { ArrowRight, ArrowUp, CandlestickChart, Info, FlaskConical, Gem, History, Layers, Users, LayoutGrid, LogOut, Menu, Moon, Search, Sun, Target, Trophy, User, Wallet, X } from 'lucide-react';
 import { useApp } from '../state/app';
-import { Logo } from './ui';
+import { Logo, useNow } from './ui';
+import { MATCHES } from '../data/mock';
 import { CommandPalette, ConnectDialog, Toasts } from './Overlays';
-import { shortAddr } from '../lib/format';
+import { shortAddr, timeLeft } from '../lib/format';
 
 const PRODUCT = [
   { to: '/home', label: 'Overview', icon: LayoutGrid },
@@ -46,11 +47,33 @@ function WalletButton() {
   );
 }
 
-function TestPill() {
+function TestBanner() {
   return (
-    <span className="test-pill" title="Test mode: VLX here is tVLX and dollars are tUSD, test tokens on Polygon with no value. Nothing can be withdrawn as real money.">
-      <FlaskConical aria-hidden="true" /><span>Test mode</span><span className="sr-only">: tokens have no value</span>
-    </span>
+    <p className="test-banner" role="note">
+      <FlaskConical aria-hidden="true" />
+      <span><strong>Test mode.</strong> VLX here is tVLX and dollars are tUSD, test tokens on Polygon with <strong>no value</strong>. Nothing you buy or earn here can be withdrawn as real money.</span>
+    </p>
+  );
+}
+
+const abbr = (t: string) => { const w = t.split(' '); return (w.length > 1 ? w.map((x) => x[0]).join('') : t.slice(0, 3)).toUpperCase().slice(0, 3); };
+
+/** Contest promo strip under the header, like the original's "Join with Bonus" card. */
+function ContestPromo() {
+  const [hidden, setHidden] = useState(() => sessionStorage.getItem('vx-promo') === '0');
+  const now = useNow(30_000);
+  const m = MATCHES.filter((x) => !x.live && new Date(x.start).getTime() > now).sort((a, b) => +new Date(a.start) - +new Date(b.start))[0];
+  if (hidden || !m) return null;
+  return (
+    <div className="promo-strip">
+      <Link to="/fantasy" className="promo-strip__card">
+        <Trophy aria-hidden="true" />
+        <span className="promo-strip__text"><span><strong>{abbr(m.home)} v {abbr(m.away)}</strong> · {timeLeft(m.start, now)}</span><small><span className="brand-text">Bonus</span> · Win $1 cash · 93 spots left</small></span>
+        <span className="promo-strip__cta">Join with Bonus <ArrowRight aria-hidden="true" /></span>
+        <span className="promo-strip__free" aria-hidden="true">FREE</span>
+      </Link>
+      <button className="promo-strip__x" aria-label="Hide contest offer" onClick={() => { sessionStorage.setItem('vx-promo', '0'); setHidden(true); }}><X /></button>
+    </div>
   );
 }
 
@@ -80,14 +103,15 @@ export function AppLayout() {
             <button className="search-trigger" onClick={() => setPaletteOpen(true)} aria-label="Search markets, perps and pages">
               <Search /><span>Search</span><kbd>/</kbd>
             </button>
-            <TestPill />
             <ThemeButton />
             <WalletButton />
           </div>
         </div>
       </header>
+      <ContestPromo />
+      <TestBanner />
       <main id="main" className="content" tabIndex={-1}><Outlet /></main>
-      <Footer app />
+      <Footer />
       <nav className="tabbar" aria-label="Product">
         {PRODUCT.map(({ to, label, icon: Icon }) => (
           <NavLink key={to} to={to}><Icon aria-hidden="true" />{label}</NavLink>
@@ -110,7 +134,8 @@ export function SiteLayout() {
     fn(); window.addEventListener('scroll', fn, { passive: true });
     return () => window.removeEventListener('scroll', fn);
   }, []);
-  const links = [['/markets', 'Predict'], ['/perps', 'Trade'], ['/fantasy', 'Play'], ['/token', 'VLX'], ['/how-it-works', 'How it works']];
+  const { setPaletteOpen } = useApp();
+  const links = PRODUCT.map((p) => [p.to, p.label] as const);
   return (
     <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
       <a className="skip-link" href="#main">Skip to content</a>
@@ -119,9 +144,9 @@ export function SiteLayout() {
           <Link to="/" aria-label="VelnoraDex home"><Logo /></Link>
           <nav className="site-nav" aria-label="Main">{links.map(([to, l]) => <Link key={to} to={to}>{l}</Link>)}</nav>
           <div className="site-header__actions">
-            <TestPill />
+            <button className="search-trigger hide-sm" onClick={() => setPaletteOpen(true)} aria-label="Search markets, perps and pages"><Search /><span>Search markets</span><kbd>/</kbd></button>
             <ThemeButton />
-            <Link className="btn btn--primary hide-sm" to="/home">Open the app</Link>
+            <span className="hide-sm"><WalletButton /></span>
             <button className="btn btn--ghost btn--icon menu-btn" aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} onClick={() => setMenu((m) => !m)}>{menu ? <X /> : <Menu />}</button>
           </div>
         </div>
@@ -130,6 +155,7 @@ export function SiteLayout() {
           <Link className="btn btn--primary" to="/home" style={{ marginTop: 8 }}>Open the app</Link>
         </nav>
       </header>
+      <TestBanner />
       <main id="main" tabIndex={-1} style={{ flex: 1 }}><Outlet /></main>
       <SiteFooter />
       <Overlays />
@@ -145,18 +171,18 @@ export function Footer({ app }: { app?: boolean }) {
           <div className="footer__grid">
             <div className="stack" style={{ gap: 12 }}>
               <Logo />
-              <p className="muted" style={{ maxWidth: 34 + 'ch' }}>Predict, trade and play from one balance. Every reward is paid in VLX.</p>
+              <p className="muted" style={{ maxWidth: 34 + 'ch' }}>Predict, trade and play. Every reward is paid in VLX.</p>
             </div>
             <div><h4>Product</h4><ul>{PRODUCT.map((p) => <li key={p.to}><Link to={p.to}>{p.label}</Link></li>)}</ul></div>
             <div><h4>Your account</h4><ul><li><Link to="/account">Profile</Link></li><li><Link to="/account/wallet">Funds</Link></li><li><Link to="/account/team">Team</Link></li><li><Link to="/account/positions">Open positions</Link></li><li><Link to="/account/history">Activity</Link></li></ul></div>
             <div><h4>Help</h4><ul><li><Link to="/how-it-works">How it works</Link></li><li><Link to="/how-it-works#faq">FAQ</Link></li><li><Link to="/status">Status</Link></li></ul></div>
           </div>
         )}
-        <p className="footer__risk">Trading, predicting and staking on VelnoraDex involve risk and may not suit everyone. You can lose the full amount you put in. Rewards come from a shared pool and are not guaranteed. Only use money you can afford to lose, and check that these products are legal where you live.</p>
         <div className="footer__base">
-          <span>© 2026 VelnoraDex</span>
-          <span className="row" style={{ gap: 18 }}><Link to="/terms">Terms of Service</Link><Link to="/privacy">Privacy Policy</Link><Link to="/status">Status</Link></span>
+          <span>© 2026 VelnoraDex. All rights reserved.</span>
+          <span className="row" style={{ gap: 18 }}><Link to="/terms">Terms of Service</Link><Link to="/privacy">Privacy Policy</Link></span>
         </div>
+        <p className="footer__risk footer__risk--end">Trading, predicting and staking on VelnoraDex involve risk and may not suit everyone. You can lose the full amount you put in. Rewards come from a shared pool and are not guaranteed. Only use money you can afford to lose, and check that these products are legal where you live.</p>
       </div>
     </footer>
   );
@@ -177,7 +203,7 @@ function SiteFooter() {
         <div className="sfoot__top">
           <div className="sfoot__brand">
             <Logo />
-            <p>Predict, trade and play from one balance. Every reward is paid in VLX.</p>
+            <p>Predict, trade and play. Every reward is paid in VLX.</p>
             <Link to="/status" className="sfoot__status"><span className="dot" aria-hidden="true" />All systems normal</Link>
           </div>
           <nav className="sfoot__cols" aria-label="Footer">
@@ -197,7 +223,7 @@ function SiteFooter() {
         <p className="sfoot__risk"><Info aria-hidden="true" /><span>{RISK}</span></p>
         <div className="sfoot__mark" aria-hidden="true">VelnoraDex</div>
         <div className="sfoot__base">
-          <span>© 2026 VelnoraDex. Test mode: tokens have no value.</span>
+          <span>© 2026 VelnoraDex. All rights reserved.</span>
           <button className="sfoot__top-btn" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>Back to top <ArrowUp /></button>
         </div>
       </div>

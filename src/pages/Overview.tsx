@@ -1,39 +1,32 @@
-import { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
-import { ArrowDownLeft, ArrowUpRight, ChevronRight, Copy, Gem, Gift, Plus, Target, Trophy, Wallet } from 'lucide-react';
-import { DEMO, MARKETS, MATCHES, PERPS, VLX, series } from '../data/mock';
+import { useState } from 'react';
+import { Link } from 'react-router';
+import { ArrowDownLeft, ArrowUpRight, ChevronRight, Copy, Gem, Users, Wallet } from 'lucide-react';
+import { DEMO, MARKETS, PERPS, VLX } from '../data/mock';
 import { useApp } from '../state/app';
-import { Coin, Sparkline, useNow } from '../components/ui';
+import { Coin } from '../components/ui';
 import { MarketDialog } from '../components/Markets';
 import type { Market } from '../data/mock';
-import { pct, price, timeLeft, usd, usdCompact } from '../lib/format';
+import { pct, price, usd, usdCompact } from '../lib/format';
+
+const TRENDING = ['nba-okc-hou', 'fr-election', 'fed-jan', 'dem-2028'].map((id) => MARKETS.find((m) => m.id === id)!);
 
 export default function Overview() {
   const { connected, openConnect, notify } = useApp();
-  const nav = useNavigate();
-  const now = useNow(30_000);
   const [open, setOpen] = useState<Market | null>(null);
-  const spark = useMemo(() => PERPS.slice(0, 5).map((p, i) => series(i + 7, 30, p.price, 0.015, p.change / 3000)), []);
   const p = DEMO.pockets;
   const total = p.deposit + p.predictions + p.perps + p.vlx * VLX.price;
-  const match = MATCHES[0];
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <h1>{connected ? `Welcome back, ${DEMO.name}` : 'Welcome to VelnoraDex'}</h1>
-          <p>{connected ? 'Here’s your balance and what’s moving today.' : 'Look around freely. Connect your wallet when you want to predict, trade or play.'}</p>
-        </div>
-      </div>
-
+      <h1 className="sr-only">Overview</h1>
       <div className="overview">
         {/* Balance */}
-        <section className="card card--pad balance" aria-labelledby="bal-h">
+        <section className={`card card--pad balance${connected ? "" : " balance--welcome"}`} aria-labelledby="bal-h">
           {connected ? (
             <>
               <div className="row between wrap">
                 <div>
+                  <p className="faint" style={{ fontSize: 14 }}>Welcome back, {DEMO.name}</p>
                   <h2 id="bal-h" className="stat__label">Total balance</h2>
                   <div className="balance__total num">{usd(total)}</div>
                 </div>
@@ -54,31 +47,22 @@ export default function Overview() {
               </div>
             </>
           ) : (
-            <div className="welcome">
-              <div>
-                <h2 id="bal-h" style={{ fontSize: 24 }}>One balance for everything</h2>
-                <p className="muted" style={{ marginTop: 8 }}>Add money once and use it on predictions, perps, fantasy and VLX. Winnings and rewards land back in the same place.</p>
-                <div className="row wrap" style={{ gap: 10, marginTop: 18 }}>
-                  <button className="btn btn--primary btn--lg" onClick={openConnect}><Wallet />Connect wallet</button>
-                  <Link className="btn btn--secondary btn--lg" to="/how-it-works">How it works</Link>
-                </div>
-              </div>
-              <ul className="welcome__list">
-                <li><Target />Predict on sport, crypto and world events</li>
-                <li><Trophy />Join fantasy contests from $1</li>
-                <li><Gem />Stake VLX and earn daily</li>
-              </ul>
+            <div className="welcome-hero">
+              <p className="welcome-hero__eyebrow">Welcome to VelnoraDex</p>
+              <h2 id="bal-h">Connect your wallet to start.</h2>
+              <button className="btn btn--lg welcome-hero__btn" onClick={openConnect}><Wallet />Get started</button>
+              <span className="welcome-hero__mark" aria-hidden="true">V</span>
             </div>
           )}
         </section>
 
         {/* VLX */}
         <section className="card vlx-card" aria-labelledby="vlx-h">
-          <div className="card__head"><h2 id="vlx-h" className="card__title">VLX</h2><Link className="link-more" to="/token">Open<ChevronRight /></Link></div>
+          <div className="card__head"><h2 id="vlx-h" className="card__title">VLX</h2><span className="faint" style={{ fontSize: 13 }}>{connected ? 'Your VLX' : 'Sign in to see your VLX'}</span></div>
           <div className="card__body stack" style={{ gap: 14 }}>
             <div className="row" style={{ gap: 12 }}>
               <Coin label="VLX" color="linear-gradient(135deg,#c8f05a,#9b8cff)" size="lg" />
-              <div><div className="stat__value num" style={{ fontSize: 24 }}>{usd(VLX.price, 4)}</div><span className="faint num" style={{ fontSize: 13 }}>Launch price · fixed until 2 Jan</span></div>
+              <div><div className="stat__value num" style={{ fontSize: 24 }}>{usd(VLX.price, 4)}</div><span className="up num" style={{ fontSize: 13 }}>+0.0% today</span></div>
             </div>
             <dl className="stack" style={{ gap: 8 }}>
               <div className="kv"><dt>In your wallet</dt><dd className="num">{connected ? `${(p.vlx - p.vlxStaked).toFixed(2)} VLX` : '—'}</dd></div>
@@ -87,21 +71,22 @@ export default function Overview() {
             </dl>
             {connected
               ? <button className="btn btn--secondary btn--block" onClick={() => notify('Claimed 6.12 VLX (demo)')}>Claim rewards</button>
-              : <p className="hint">Connect your wallet to see your VLX.</p>}
+              : null}
+            <p className="hint">Every reward is paid in VLX.</p>
+            <Link className="btn btn--secondary btn--block" to="/token">Open VLX</Link>
           </div>
         </section>
 
         {/* Perps */}
-        <section className="card" aria-labelledby="perps-h">
+        <section className="card ov-col" aria-labelledby="perps-h">
           <div className="card__head"><h2 id="perps-h" className="card__title">Top perps</h2><Link className="link-more" to="/perps">See all<ChevronRight /></Link></div>
           <ul className="list">
-            {PERPS.slice(0, 5).map((x, i) => (
+            {PERPS.slice(0, 5).map((x) => (
               <li key={x.symbol}>
                 <Link to={`/perps/${x.symbol}`} className="list__row">
                   <Coin label={x.symbol} color={x.color} />
                   <span className="grow"><strong>{x.symbol}-USD</strong><span className="faint num" style={{ display: 'block', fontSize: 13 }}>{usdCompact(x.volume)} 24h vol</span></span>
-                  <span className="hide-xs"><Sparkline data={spark[i]} width={72} height={28} /></span>
-                  <span className="num" style={{ textAlign: 'right' }}><strong>{price(x.price)}</strong><span className={`${x.change >= 0 ? 'up' : 'down'}`} style={{ display: 'block', fontSize: 13 }}>{pct(x.change)}</span></span>
+                                    <span className="num" style={{ textAlign: 'right' }}><strong>{price(x.price)}</strong><span className={`${x.change >= 0 ? 'up' : 'down'}`} style={{ display: 'block', fontSize: 13 }}>{pct(x.change)}</span></span>
                 </Link>
               </li>
             ))}
@@ -109,10 +94,10 @@ export default function Overview() {
         </section>
 
         {/* Predictions */}
-        <section className="card" aria-labelledby="pred-h">
+        <section className="card ov-col" aria-labelledby="pred-h">
           <div className="card__head"><h2 id="pred-h" className="card__title">Trending predictions</h2><Link className="link-more" to="/markets">See all<ChevronRight /></Link></div>
           <ul className="list">
-            {MARKETS.slice(0, 5).map((m) => {
+            {TRENDING.map((m) => {
               const top = [...m.outcomes].sort((a, b) => b.chance - a.chance)[0];
               return (
                 <li key={m.id}>
@@ -126,29 +111,28 @@ export default function Overview() {
           </ul>
         </section>
 
-        {/* Next match */}
-        <section className="card card--pad match-promo" aria-labelledby="match-h">
-          <span className="badge badge--warn"><Trophy />Starts in {timeLeft(match.start, now)}</span>
-          <h2 id="match-h" style={{ fontSize: 20, marginTop: 12 }}>{match.home} v {match.away}</h2>
-          <p className="muted" style={{ fontSize: 14 }}>{match.league} · {match.format} · Lineups out</p>
-          <p style={{ marginTop: 10 }}>Win up to <strong>${match.prize.toFixed(2)}</strong> · 12 spots left</p>
-          <button className="btn btn--primary btn--block" style={{ marginTop: 16 }} onClick={() => nav('/fantasy')}><Plus />Join for $1</button>
-        </section>
-
         {/* Team */}
-        <section className="card card--pad team-card" aria-labelledby="team-h">
-          <div className="row" style={{ gap: 12 }}>
-            <span className="bento__icon"><Gift /></span>
-            <div><h2 id="team-h" className="card__title">Invite friends, both get $5</h2><p className="muted" style={{ fontSize: 14 }}>Friends who join with your link and start playing earn you both a $5 bonus.</p></div>
+        <section className="card ov-col team-card" aria-labelledby="team-h">
+          <div className="card__head"><h2 id="team-h" className="card__title">Your team</h2><Link className="link-more" to="/account/team">See all<ChevronRight /></Link></div>
+          <div className="card__body stack" style={{ gap: 14 }}>
+            <span className="bento__icon"><Users /></span>
+            {connected ? (
+              <>
+                <dl className="stack" style={{ gap: 8 }}>
+                  <div className="kv"><dt>Direct invites</dt><dd className="num">{DEMO.team.direct}</dd></div>
+                  <div className="kv"><dt>Whole team</dt><dd className="num">{DEMO.team.total}</dd></div>
+                  <div className="kv"><dt>Team business</dt><dd className="num">{usd(DEMO.team.business)}</dd></div>
+                </dl>
+                <p className="muted" style={{ fontSize: 14 }}>Friends who join with your link and start playing earn you both a $5 bonus.</p>
+                <div className="copy-field">
+                  <span className="truncate num">velnoradex.io/r/{DEMO.invite}</span>
+                  <button className="btn btn--secondary btn--sm" onClick={() => { navigator.clipboard?.writeText(`https://velnoradex.io/r/${DEMO.invite}`); notify('Invite link copied'); }}><Copy />Copy</button>
+                </div>
+              </>
+            ) : (
+              <p className="muted" style={{ fontSize: 14.5 }}>Connect your wallet to get your invite link. Friends who join with it and start playing earn you both a $5 bonus.</p>
+            )}
           </div>
-          {connected ? (
-            <div className="copy-field" style={{ marginTop: 16 }}>
-              <span className="truncate num">velnoradex.io/r/{DEMO.invite}</span>
-              <button className="btn btn--secondary btn--sm" onClick={() => { navigator.clipboard?.writeText(`https://velnoradex.io/r/${DEMO.invite}`); notify('Invite link copied'); }}><Copy />Copy</button>
-            </div>
-          ) : (
-            <button className="btn btn--secondary btn--block" style={{ marginTop: 16 }} onClick={openConnect}>Connect to get your invite link</button>
-          )}
         </section>
       </div>
       <MarketDialog market={open} onClose={() => setOpen(null)} />

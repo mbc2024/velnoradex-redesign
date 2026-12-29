@@ -84,7 +84,7 @@ export function Status() {
   const headline = { ok: 'Everything is working', slow: 'Some things are slower than usual', down: 'Something is paused' }[worst];
   return (
     <>
-      <div className="page-head"><div><h1>Status</h1><p>Whether each part of VelnoraDex is working right now. If something is slower or paused, your money stays safe and it comes back by itself.</p></div></div>
+      <div className="page-head"><div><h1>VelnoraDex status</h1><p>Whether each part of VelnoraDex is working right now. If something is slower or paused, your money stays safe and it comes back by itself.</p></div></div>
       <div className={cx('status-hero', worst)} role="status">
         {(() => { const I = STATE[worst].Icon; return <I aria-hidden="true" />; })()}
         <div><strong>{headline}</strong><span>Checked at {new Date(now).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} · updates every 30 seconds</span></div>
@@ -96,7 +96,7 @@ export function Status() {
             return (
               <li key={s.name}>
                 <div className="status-list__top">
-                  <strong>{s.name}</strong>
+                  <h2 className="status-list__name">{s.name}</h2>
                   <span className={cx('status-tag', st.cls)}><st.Icon aria-hidden="true" />{st.label}</span>
                 </div>
                 <p className="muted" style={{ fontSize: 14 }}>{s.note}</p>

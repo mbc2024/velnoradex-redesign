@@ -15,9 +15,10 @@ export default function Play() {
   const [tab, setTab] = useState<(typeof TABS)[number]>('Upcoming');
   const [picked, setPicked] = useState<Match | null>(null);
   const now = useNow(30_000);
+  const liveCount = MATCHES.filter((m) => m.live && m.sport === sport).length;
 
   const groups = useMemo(() => {
-    const list = tab === 'Upcoming' ? MATCHES.filter((m) => m.sport === sport) : [];
+    const list = tab === 'Upcoming' || tab === 'Live' ? MATCHES.filter((m) => m.sport === sport && !!m.live === (tab === 'Live')) : [];
     const by = new Map<string, Match[]>();
     list.forEach((m) => by.set(m.league, [...(by.get(m.league) ?? []), m]));
     return [...by.entries()];
@@ -28,13 +29,13 @@ export default function Play() {
       <div className="page-head">
         <div>
           <h1>Play</h1>
-          <p>Pick a team from real line-ups. Points update live during the match, and the best teams share the prizes.</p>
+          <p>Pick a team from real line-ups. Points update live during the match.</p>
         </div>
         <Segmented label="Sport" value={sport} onChange={setSport} options={['Cricket', 'Football'] as const} />
       </div>
 
       <div className="tabs" role="tablist" aria-label="Contests">
-        {TABS.map((t) => <button key={t} role="tab" className="tab" aria-selected={t === tab} onClick={() => setTab(t)}>{t}</button>)}
+        {TABS.map((t) => <button key={t} role="tab" className="tab" aria-selected={t === tab} onClick={() => setTab(t)}>{t}{t === 'Live' && liveCount > 0 ? ` (${liveCount})` : ''}</button>)}
       </div>
 
       <div style={{ marginTop: 24 }} className="stack">
@@ -56,7 +57,7 @@ export default function Play() {
                   <article key={m.id} className="card match">
                     <div className="row between">
                       <span className="badge">{m.format}</span>
-                      <span className={`badge ${soon ? 'badge--warn' : ''}`}><Clock />{timeLeft(m.start, now)}</span>
+                      {m.live ? <span className="badge badge--live"><span className="live-dot" aria-hidden="true" />Live</span> : <span className={`badge ${soon ? 'badge--warn' : ''}`}><Clock />{timeLeft(m.start, now)}</span>}
                     </div>
                     <div className="match__teams">
                       <div className="match__team"><span className="crest" style={{ background: crest(m.home) }}>{initials(m.home)}</span><span>{m.home}</span></div>
@@ -69,7 +70,7 @@ export default function Play() {
                     </div>
                     <div className="match__foot">
                       <span><span className="faint" style={{ fontSize: 13 }}>Win up to</span> <strong className="num">${m.prize.toFixed(2)}</strong></span>
-                      <button className="btn btn--primary btn--sm" onClick={() => setPicked(m)}>Create team</button>
+                      {m.live ? <button className="btn btn--secondary btn--sm" onClick={() => setPicked(m)}>Live points</button> : <button className="btn btn--primary btn--sm" onClick={() => setPicked(m)}>Create team</button>}
                     </div>
                   </article>
                 );

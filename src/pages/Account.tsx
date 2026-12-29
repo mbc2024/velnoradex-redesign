@@ -1,22 +1,25 @@
-import { useMemo, useState } from 'react';
-import { Link, NavLink, Outlet } from 'react-router';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Copy, Inbox, QrCode, ShieldCheck, Smartphone, Wallet } from 'lucide-react';
 import { ACTIVITY, CHAINS, COINS, DEMO, LEVELS, POSITIONS, VLX } from '../data/mock';
 import { useApp } from '../state/app';
-import { ConnectGate, Empty, Segmented } from '../components/ui';
+import { Empty, Segmented } from '../components/ui';
 import { cx, price, shortAddr, usd } from '../lib/format';
 
 const TABS = [['/account', 'Profile'], ['/account/wallet', 'Funds'], ['/account/team', 'Team'], ['/account/positions', 'Open positions'], ['/account/history', 'Activity']] as const;
 
 export function AccountLayout() {
   const { connected } = useApp();
+  const loc = useLocation();
+  // Same as the original: account pages need a wallet, so signed-out visitors go to the sign-in page.
+  if (!connected) return <Navigate to={`/login?next=${encodeURIComponent(loc.pathname)}`} replace />;
   return (
     <>
       <div className="page-head"><div><h1>Your account</h1><p>Your profile, money, team and history in one place.</p></div></div>
       <nav className="tabs" aria-label="Account sections" style={{ marginBottom: 24 }}>
         {TABS.map(([to, l]) => <NavLink key={to} to={to} end className="tab">{l}</NavLink>)}
       </nav>
-      {connected ? <Outlet /> : <ConnectGate title="Connect your wallet to see your account" />}
+      <Outlet />
     </>
   );
 }
@@ -210,6 +213,10 @@ export function Activity() {
 
 export function Login() {
   const { connected, openConnect } = useApp();
+  const [params] = useSearchParams();
+  const nav = useNavigate();
+  const next = params.get('next');
+  useEffect(() => { if (connected && next?.startsWith('/')) nav(next, { replace: true }); }, [connected, next, nav]);
   return (
     <div className="login">
       <div className="card card--pad login__card">

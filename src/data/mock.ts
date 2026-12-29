@@ -13,6 +13,8 @@ export function series(seed: number, n = 60, start = 100, vol = 0.02, drift = 0.
 }
 
 export type Category = 'Crypto' | 'Sports' | 'Esports' | 'Politics' | 'Economy' | 'Climate' | 'AI';
+export const FRAMES = ['5 Min', '15 Min', '1 Hour', 'Daily', 'Weekly', 'Monthly', 'Yearly', 'Pre-Market'] as const;
+export type Frame = (typeof FRAMES)[number];
 export interface Outcome { label: string; chance: number }
 export interface Market {
   id: string;
@@ -23,23 +25,25 @@ export interface Market {
   closes: string; // ISO
   live?: boolean;
   isNew?: boolean;
+  /** Crypto timeframe filter */
+  frame?: Frame;
   outcomes: Outcome[];
 }
 
 export const MARKETS: Market[] = [
-  { id: 'btc-2026', question: 'What price will Bitcoin hit in 2026?', category: 'Crypto', tag: 'Bitcoin', volume: 128_500_000, closes: '2026-12-31T23:59:00Z',
+  { id: 'btc-2026', frame: 'Yearly', question: 'What price will Bitcoin hit in 2026?', category: 'Crypto', tag: 'Bitcoin', volume: 128_500_000, closes: '2026-12-31T23:59:00Z',
     outcomes: [{ label: 'Below $40,000', chance: 15 }, { label: 'Above $55,000', chance: 12 }, { label: 'Below $35,000', chance: 4 }, { label: 'Above $60,000', chance: 3 }, { label: 'Below $30,000', chance: 1 }, { label: 'Above $70,000', chance: 1 }] },
-  { id: 'btc-monthly', question: 'What price will Bitcoin hit in December?', category: 'Crypto', tag: 'Bitcoin', volume: 12_500_000, closes: '2026-12-31T23:59:00Z',
+  { id: 'btc-monthly', frame: 'Monthly', question: 'What price will Bitcoin hit in December?', category: 'Crypto', tag: 'Bitcoin', volume: 12_500_000, closes: '2026-12-31T23:59:00Z',
     outcomes: [{ label: 'Above $50,000', chance: 52 }, { label: 'Below $42,500', chance: 27 }, { label: 'Above $52,500', chance: 25 }, { label: 'Below $40,000', chance: 14 }] },
-  { id: 'btc-updown', question: 'Bitcoin up or down in the next hour?', category: 'Crypto', tag: 'Up or Down', volume: 2_140_000, closes: '2026-12-29T13:00:00Z', live: true,
+  { id: 'btc-updown', frame: '1 Hour', question: 'Bitcoin up or down in the next hour?', category: 'Crypto', tag: 'Up or Down', volume: 2_140_000, closes: '2026-12-29T13:00:00Z', live: true,
     outcomes: [{ label: 'Up', chance: 54 }] },
   { id: 'cf-encryption', question: "Cloudflare CEO's encryption warning: what was found?", category: 'AI', tag: 'Security', volume: 1_300_000, closes: '2027-03-31T22:29:00Z',
     outcomes: [{ label: 'Elliptic-curve weakness', chance: 63 }, { label: 'RSA weakness', chance: 18 }, { label: 'Implementation flaw', chance: 15 }, { label: 'Post-quantum weakness', chance: 2 }, { label: 'Quantum computing advance', chance: 2 }] },
   { id: 'cs-navi', question: 'Fire Flux Esports vs NAVI Junior: who wins the European Pro League playoff?', category: 'Esports', tag: 'Counter-Strike', volume: 965_800, closes: '2026-12-29T18:00:00Z', live: true,
     outcomes: [{ label: 'Fire Flux Esports', chance: 41 }, { label: 'NAVI Junior', chance: 59 }] },
-  { id: 'btc-weekly', question: 'What price will Bitcoin hit this week?', category: 'Crypto', tag: 'Bitcoin', volume: 832_000, closes: '2027-01-03T23:59:00Z',
+  { id: 'btc-weekly', frame: 'Weekly', question: 'What price will Bitcoin hit this week?', category: 'Crypto', tag: 'Bitcoin', volume: 832_000, closes: '2027-01-03T23:59:00Z',
     outcomes: [{ label: 'Above $50,000', chance: 36 }, { label: 'Below $44,000', chance: 30 }, { label: 'Above $52,000', chance: 15 }, { label: 'Below $42,000', chance: 13 }] },
-  { id: 'eth-3k', question: 'Will Ethereum close above $2,000 on 31 January?', category: 'Crypto', tag: 'Ethereum', volume: 640_200, closes: '2027-01-31T23:59:00Z', isNew: true,
+  { id: 'eth-3k', frame: 'Monthly', question: 'Will Ethereum close above $2,000 on 31 January?', category: 'Crypto', tag: 'Ethereum', volume: 640_200, closes: '2027-01-31T23:59:00Z', isNew: true,
     outcomes: [{ label: 'Yes', chance: 22 }] },
   { id: 'ind-sl', question: 'India vs Sri Lanka, 1st T20I: who wins?', category: 'Sports', tag: 'Cricket', volume: 512_900, closes: '2026-12-30T13:30:00Z',
     outcomes: [{ label: 'India', chance: 71 }, { label: 'Sri Lanka', chance: 29 }] },
@@ -51,6 +55,38 @@ export const MARKETS: Market[] = [
     outcomes: [{ label: 'Yes', chance: 47 }] },
   { id: 'election-uk', question: 'Next UK general election: largest party?', category: 'Politics', tag: 'UK', volume: 1_740_000, closes: '2029-08-01T12:00:00Z',
     outcomes: [{ label: 'Labour', chance: 38 }, { label: 'Reform UK', chance: 35 }, { label: 'Conservative', chance: 21 }] },
+  { id: 'nba-okc-hou', question: 'Thunder vs. Rockets: who wins?', category: 'Sports', tag: 'Basketball', volume: 5_500_000, closes: '2026-12-30T02:30:00Z', live: true,
+    outcomes: [{ label: 'Thunder', chance: 76 }, { label: 'Rockets', chance: 24 }] },
+  { id: 'fr-election', question: 'French Presidential Election Winner', category: 'Politics', tag: 'Elections', volume: 1_900_000, closes: '2027-05-09T18:00:00Z',
+    outcomes: [{ label: 'Jordan Bardella', chance: 50 }, { label: 'Édouard Philippe', chance: 21 }, { label: 'Marine Le Pen', chance: 9 }, { label: 'Gabriel Attal', chance: 6 }] },
+  { id: 'dem-2028', question: 'Democratic Presidential Nominee 2028', category: 'Politics', tag: 'Elections', volume: 1_000_000, closes: '2028-11-08T04:59:00Z',
+    outcomes: [{ label: 'Jon Ossoff', chance: 27 }, { label: 'Gavin Newsom', chance: 12 }, { label: 'Pete Buttigieg', chance: 8 }, { label: 'Kamala Harris', chance: 6 }] },
+  { id: 'gop-2028', question: 'Republican Presidential Nominee 2028', category: 'Politics', tag: 'Elections', volume: 757_000, closes: '2028-11-08T04:59:00Z',
+    outcomes: [{ label: 'J.D. Vance', chance: 30 }, { label: 'Marco Rubio', chance: 22 }, { label: 'Ron DeSantis', chance: 13 }] },
+  { id: 'btc-5m', frame: '5 Min', question: 'Bitcoin up or down in the next 5 minutes?', category: 'Crypto', tag: 'Up or Down', volume: 63_100, closes: '2026-12-29T12:20:00Z', live: true,
+    outcomes: [{ label: 'Up', chance: 51 }] },
+  { id: 'eth-15m', frame: '15 Min', question: 'Ethereum up or down in the next 15 minutes?', category: 'Crypto', tag: 'Up or Down', volume: 41_800, closes: '2026-12-29T12:30:00Z', live: true,
+    outcomes: [{ label: 'Up', chance: 48 }] },
+  { id: 'btc-daily', frame: 'Daily', question: 'What price will Bitcoin hit today?', category: 'Crypto', tag: 'Bitcoin', volume: 140_100, closes: '2026-12-29T23:59:00Z',
+    outcomes: [{ label: 'Below 8,000', chance: 74 }, { label: 'Below 7,000', chance: 27 }, { label: 'Above 0,000', chance: 18 }, { label: 'Below 6,000', chance: 8 }] },
+  { id: 'eth-monthly', frame: 'Monthly', question: 'What price will Ethereum hit in December?', category: 'Crypto', tag: 'Ethereum', volume: 2_900_000, closes: '2026-12-31T23:59:00Z',
+    outcomes: [{ label: 'Below $1,500', chance: 53 }, { label: 'Above $1,600', chance: 52 }, { label: 'Below $1,400', chance: 13 }, { label: 'Above $1,700', chance: 10 }] },
+  { id: 'sol-monthly', frame: 'Monthly', question: 'What price will Solana hit in December?', category: 'Crypto', tag: 'Solana', volume: 716_100, closes: '2026-12-31T23:59:00Z',
+    outcomes: [{ label: 'Below $50', chance: 3 }, { label: 'Above $70', chance: 2 }, { label: 'Above $80', chance: 1 }] },
+  { id: 'satoshi-2027', frame: 'Yearly', question: 'Will Satoshi move any Bitcoin by 31 December 2027?', category: 'Crypto', tag: 'Bitcoin', volume: 27_000_000, closes: '2027-12-31T23:59:00Z',
+    outcomes: [{ label: 'Yes', chance: 22 }] },
+  { id: 'xrp-weekly', frame: 'Weekly', question: 'Will XRP close above $1 this week?', category: 'Crypto', tag: 'XRP', volume: 172_000, closes: '2027-01-03T23:59:00Z', isNew: true,
+    outcomes: [{ label: 'Yes', chance: 9 }] },
+  { id: 'doge-weekly', frame: 'Weekly', question: 'Will Dogecoin close above $0.05 this week?', category: 'Crypto', tag: 'Dogecoin', volume: 53_200, closes: '2027-01-03T23:59:00Z',
+    outcomes: [{ label: 'Yes', chance: 31 }] },
+  { id: 'zec-premarket', frame: 'Pre-Market', question: 'Zcash price at the next halving?', category: 'Crypto', tag: 'Zcash', volume: 341_800, closes: '2027-06-30T23:59:00Z', isNew: true,
+    outcomes: [{ label: 'Above $1,000', chance: 38 }, { label: 'Above $800', chance: 61 }, { label: 'Below $500', chance: 9 }] },
+  { id: 'hull-leeds', question: 'Hull City vs Leeds United: who wins?', category: 'Sports', tag: 'Soccer', volume: 519_600, closes: '2026-12-29T19:30:00Z',
+    outcomes: [{ label: 'Leeds United', chance: 54 }, { label: 'Draw', chance: 28 }, { label: 'Hull City', chance: 20 }] },
+  { id: 'dota-z10', question: 'Dota 2: Zero Tenacity vs Legends Gaming (BO3)', category: 'Esports', tag: 'Dota 2', volume: 732_600, closes: '2026-12-29T18:00:00Z', live: true,
+    outcomes: [{ label: 'Zero Tenacity', chance: 90 }, { label: 'Legends Gaming', chance: 10 }] },
+  { id: 'cpi-dec', question: 'US inflation for December above 3%?', category: 'Economy', tag: 'Inflation', volume: 1_100_000, closes: '2027-01-14T13:30:00Z', isNew: true,
+    outcomes: [{ label: 'Yes', chance: 41 }] },
 ];
 
 export type PerpClass = 'Crypto' | 'Stocks' | 'Commodities' | 'Indices' | 'Pre-IPO';
@@ -74,6 +110,8 @@ export const PERPS: Perp[] = [
 
 export interface Match { id: string; league: string; home: string; away: string; format: string; start: string; lineups?: boolean; live?: boolean; sport: 'Cricket' | 'Football'; prize: number }
 export const MATCHES: Match[] = [
+  { id: 'sa-ind-w', league: 'India Women tour of South Africa', home: 'South Africa Women', away: 'India Women', format: 'Women T20I', start: '2026-12-29T11:00:00Z', lineups: true, live: true, sport: 'Cricket', prize: 50 },
+  { id: 'can-auc-w', league: "Women's Super Smash", home: 'Canterbury Magicians', away: 'Auckland Hearts', format: 'Women T20', start: '2026-12-29T10:30:00Z', lineups: true, live: true, sport: 'Cricket', prize: 25 },
   { id: 'acm-ser', league: 'D3 T20 Trophy', home: 'Acme', away: 'Seven Rings', format: 'T20', start: '2026-12-29T12:30:00Z', lineups: true, sport: 'Cricket', prize: 10.5 },
   { id: 'wal-for', league: 'D3 T20 Trophy', home: 'Walton', away: 'Fortune', format: 'T20', start: '2026-12-30T05:00:00Z', sport: 'Cricket', prize: 10.5 },
   { id: 'acm-cit', league: 'D3 T20 Trophy', home: 'Acme', away: 'Citizens Bank', format: 'T20', start: '2026-12-30T09:30:00Z', sport: 'Cricket', prize: 25 },
@@ -116,7 +154,7 @@ export const VLX = { price: 1.0, saleEnds: '2027-01-02T11:00:00Z', liquidity: 20
 export type ServiceState = 'ok' | 'slow' | 'down';
 export const SERVICES: { name: string; state: ServiceState; note: string }[] = [
   { name: 'Prediction markets', state: 'ok', note: 'Markets, prices and trading are working.' },
-  { name: 'Crypto Up / Down rounds', state: 'slow', note: 'Live prices are delayed. Rounds still settle on the official price.' },
+  { name: 'Crypto Up / Down rounds', state: 'slow', note: 'Live prices are estimated from major exchanges. Rounds still settle on the official price.' },
   { name: 'Perps', state: 'ok', note: 'Trading is open.' },
   { name: 'Fantasy contests', state: 'ok', note: 'Matches, contests and live points are working.' },
   { name: 'Deposits', state: 'ok', note: 'Deposits arrive within a few minutes.' },

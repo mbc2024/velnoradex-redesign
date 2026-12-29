@@ -199,3 +199,22 @@
   .appnav { display: none; }
   .appbar .logo span { display: none; }
 }
+
+/* Test-mode banner + contest promo (as on velnoradex.io) */
+.test-banner { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 9px 20px; font-size: 13.5px; text-align: center; color: var(--text); background: color-mix(in oklab, var(--brand) 16%, var(--bg)); border-bottom: 1px solid color-mix(in oklab, var(--brand) 30%, var(--border)); }
+.test-banner svg { width: 16px; height: 16px; flex: none; }
+.promo-strip { display: flex; justify-content: center; align-items: center; gap: 8px; padding: 10px 16px; }
+.promo-strip__card { position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px; padding: 8px 40px 8px 12px; border-radius: var(--radius); border: 1px solid color-mix(in oklab, var(--violet) 60%, var(--border)); background: var(--surface); font-size: 13.5px; max-width: 100%; }
+.promo-strip__card:hover { border-color: var(--violet); }
+.promo-strip__card > svg { width: 28px; height: 28px; padding: 5px; border-radius: 8px; background: var(--surface-2); color: var(--brand-text); flex: none; }
+.promo-strip__text { display: grid; line-height: 1.3; min-width: 0; }
+.promo-strip__text small { font-size: 12px; color: var(--text-3); }
+.promo-strip__cta { display: inline-flex; align-items: center; gap: 4px; font-weight: 650; color: var(--violet); white-space: nowrap; }
+.promo-strip__cta svg { width: 14px; height: 14px; }
+.promo-strip__free { position: absolute; top: 7px; right: -20px; transform: rotate(40deg); padding: 1px 22px; font-size: 9.5px; font-weight: 800; letter-spacing: 0.06em; background: var(--violet); color: #fff; }
+.promo-strip__x { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: var(--text-3); }
+.promo-strip__x:hover { background: var(--surface-2); color: var(--text); }
+.promo-strip__x svg { width: 14px; height: 14px; }
+.footer__risk--end { margin-top: 16px; }
+.site-header .search-trigger { width: 200px; }
+@media (max-width: 560px) { .test-banner { font-size: 12.5px; justify-content: flex-start; text-align: left; } .promo-strip__cta { display: none; } }
