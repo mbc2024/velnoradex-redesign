@@ -74,12 +74,10 @@ export default function Predict() {
       <nav className="pc-cats" aria-label="Category">
         {MAIN.map((c) => {
           const Icon = c === 'All' ? LayoutGrid : CAT_ICON[c];
-          const n = c === 'All' ? MARKETS.length : MARKETS.filter((m) => m.category === c).length;
           return (
             <button key={c} className="pc-cat" aria-pressed={c === cat} onClick={() => pickCat(c)}>
               <span className="pc-cat__icon"><Icon aria-hidden="true" /></span>
               <span className="pc-cat__label">{label(c)}</span>
-              <span className="pc-cat__n num">{n}</span>
             </button>
           );
         })}
