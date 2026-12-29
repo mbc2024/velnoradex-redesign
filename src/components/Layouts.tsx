@@ -111,7 +111,7 @@ export function AppLayout() {
       <ContestPromo />
       <TestBanner />
       <main id="main" className="content" tabIndex={-1}><Outlet /></main>
-      <Footer />
+      <SiteFooter app />
       <nav className="tabbar" aria-label="Product">
         {PRODUCT.map(({ to, label, icon: Icon }) => (
           <NavLink key={to} to={to}><Icon aria-hidden="true" />{label}</NavLink>
@@ -163,42 +163,17 @@ export function SiteLayout() {
   );
 }
 
-export function Footer({ app }: { app?: boolean }) {
-  return (
-    <footer className={`footer${app ? ' app-footer' : ''}`}>
-      <div className="footer__in">
-        {!app && (
-          <div className="footer__grid">
-            <div className="stack" style={{ gap: 12 }}>
-              <Logo />
-              <p className="muted" style={{ maxWidth: 34 + 'ch' }}>Predict, trade and play. Every reward is paid in VLX.</p>
-            </div>
-            <div><h4>Product</h4><ul>{PRODUCT.map((p) => <li key={p.to}><Link to={p.to}>{p.label}</Link></li>)}</ul></div>
-            <div><h4>Your account</h4><ul><li><Link to="/account">Profile</Link></li><li><Link to="/account/wallet">Funds</Link></li><li><Link to="/account/team">Team</Link></li><li><Link to="/account/positions">Open positions</Link></li><li><Link to="/account/history">Activity</Link></li></ul></div>
-            <div><h4>Help</h4><ul><li><Link to="/how-it-works">How it works</Link></li><li><Link to="/how-it-works#faq">FAQ</Link></li><li><Link to="/status">Status</Link></li></ul></div>
-          </div>
-        )}
-        <div className="footer__base">
-          <span>© 2026 VelnoraDex. All rights reserved.</span>
-          <span className="row" style={{ gap: 18 }}><Link to="/terms">Terms of Service</Link><Link to="/privacy">Privacy Policy</Link></span>
-        </div>
-        <p className="footer__risk footer__risk--end">Trading, predicting and staking on VelnoraDex involve risk and may not suit everyone. You can lose the full amount you put in. Rewards come from a shared pool and are not guaranteed. Only use money you can afford to lose, and check that these products are legal where you live.</p>
-      </div>
-    </footer>
-  );
-}
-
 const RISK = 'Trading, predicting and staking on VelnoraDex involve risk and may not suit everyone. You can lose the full amount you put in. Rewards come from a shared pool and are not guaranteed. Only use money you can afford to lose, and check that these products are legal where you live.';
 
 /** Marketing-site footer: brand + status, link columns, start card, risk callout, wordmark. */
-function SiteFooter() {
+function SiteFooter({ app }: { app?: boolean }) {
   const cols: [string, [string, string][]][] = [
     ['Product', PRODUCT.map((p) => [p.to, p.label])],
     ['Your account', [['/account', 'Profile'], ['/account/wallet', 'Funds'], ['/account/team', 'Team'], ['/account/positions', 'Open positions'], ['/account/history', 'Activity']]],
     ['Help', [['/how-it-works', 'How it works'], ['/how-it-works#faq', 'FAQ'], ['/status', 'Status'], ['/terms', 'Terms of Service'], ['/privacy', 'Privacy Policy']]],
   ];
   return (
-    <footer className="sfoot">
+    <footer className={`sfoot${app ? ' sfoot--app' : ''}`}>
       <div className="sfoot__in">
         <div className="sfoot__top">
           <div className="sfoot__brand">
@@ -215,9 +190,9 @@ function SiteFooter() {
             ))}
           </nav>
           <div className="sfoot__start">
-            <strong>Start with $1</strong>
-            <p>Connect a wallet, enter an invite code and buy your first VLX.</p>
-            <Link className="btn btn--primary btn--block" to="/home">Open the app <ArrowRight /></Link>
+            <strong>{app ? 'Buy VLX from $1' : 'Start with $1'}</strong>
+            <p>{app ? 'Every purchase is staked on the plan you pick, so it starts earning right away.' : 'Connect a wallet, enter an invite code and buy your first VLX.'}</p>
+            <Link className="btn btn--primary btn--block" to={app ? '/token' : '/home'}>{app ? 'Open VLX' : 'Open the app'} <ArrowRight /></Link>
           </div>
         </div>
         <p className="sfoot__risk"><Info aria-hidden="true" /><span>{RISK}</span></p>
