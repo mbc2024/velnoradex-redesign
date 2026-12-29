@@ -1,0 +1,91 @@
+/* Design tokens. Dark is the default; [data-theme="light"] overrides. */
+:root {
+  color-scheme: dark;
+  --font-sans: 'Geist Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Geist Variable', system-ui, sans-serif;
+
+  /* Palette from velnoradex.io (.dark) */
+  --bg: #0e1122;
+  --bg-elev: #12162b;
+  --surface: #151a31;
+  --surface-2: #1d2342;
+  --surface-3: #252c50;
+  --border: #2a3156;
+  --border-strong: #3a4372;
+  --text: #eef0fb;
+  --text-2: #9aa2c6;
+  --text-3: #8790b6;
+
+  --brand: #c8f05a;          /* lime: fills (buttons, switches, bars) */
+  --brand-strong: #d6f681;
+  --brand-ink: #12152b;      /* text on lime */
+  --brand-text: #c8f05a;     /* lime as text / icons */
+  --brand-soft: rgb(200 240 90 / 0.12);
+  --violet: #9b8cff;
+  --violet-soft: rgb(155 140 255 / 0.14);
+  --aqua: #9b8cff;
+  --chart: #c8f05a;
+  --gradient: linear-gradient(120deg, #c8f05a 0%, #9b8cff 100%);
+  --glow-a: rgb(200 240 90 / 0.14);
+  --glow-b: rgb(155 140 255 / 0.20);
+
+  --up: #3ddc97;
+  --up-soft: #10302a;
+  --down: #ff6b81;
+  --down-soft: #36162a;
+  --warn: #fbbf24;
+  --warn-soft: rgb(251 191 36 / 0.14);
+
+  --radius-sm: 10px;
+  --radius: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 26px;
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 12px 40px -12px rgb(4 6 18 / 0.6);
+  --shadow-pop: 0 24px 80px -20px rgb(4 6 18 / 0.75);
+  --ring: 0 0 0 3px rgb(200 240 90 / 0.35);
+
+  --sidebar-w: 248px;
+  --topbar-h: 64px;
+  --tabbar-h: 68px;
+  --content-max: 1320px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  /* Palette from velnoradex.io (:root) */
+  --bg: #f4f5fb;
+  --bg-elev: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #eceef8;
+  --surface-3: #e2e5f3;
+  --border: #dde0ee;
+  --border-strong: #c7cbe0;
+  --text: #12152b;
+  --text-2: #5b6283;
+  --text-3: #626987;
+
+  --brand: #c8f05a;
+  --brand-strong: #b9e640;
+  --brand-ink: #12152b;
+  --brand-text: #4b6a00;     /* dark olive: lime is unreadable as text on white */
+  --brand-soft: rgb(200 240 90 / 0.28);
+  --violet: #6a58e8;
+  --violet-soft: rgb(106 88 232 / 0.1);
+  --aqua: #6a58e8;
+  --chart: #5e8a00;
+  --gradient: linear-gradient(120deg, #4b6a00 0%, #6a58e8 100%);
+  --glow-a: rgb(200 240 90 / 0.35);
+  --glow-b: rgb(106 88 232 / 0.12);
+
+  --up: #0f9d66;
+  --up-soft: #e3f7ee;
+  --down: #e0435c;
+  --down-soft: #fdebee;
+  --warn: #a15c00;
+  --warn-soft: rgb(217 140 0 / 0.12);
+
+  --shadow: 0 1px 2px rgb(18 21 43 / 0.05), 0 8px 28px -12px rgb(18 21 43 / 0.12);
+  --shadow-pop: 0 24px 70px -20px rgb(18 21 43 / 0.25);
+  --ring: 0 0 0 3px rgb(106 88 232 / 0.28);
+}

@@ -1,0 +1,232 @@
+import { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router';
+import { ArrowRight, ArrowUp, CandlestickChart, Info, FlaskConical, Gem, LayoutGrid, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Search, Sun, Target, Trophy, User, Wallet, X } from 'lucide-react';
+import { useApp } from '../state/app';
+import { Logo } from './ui';
+import { CommandPalette, ConnectDialog, Toasts } from './Overlays';
+import { shortAddr } from '../lib/format';
+
+const PRODUCT = [
+  { to: '/home', label: 'Overview', icon: LayoutGrid },
+  { to: '/markets', label: 'Predict', icon: Target },
+  { to: '/perps', label: 'Trade', icon: CandlestickChart },
+  { to: '/fantasy', label: 'Play', icon: Trophy },
+  { to: '/token', label: 'VLX', icon: Gem },
+];
+
+function ThemeButton() {
+  const { theme, toggleTheme } = useApp();
+  return (
+    <button className="btn btn--ghost btn--icon" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}>
+      {theme === 'dark' ? <Sun /> : <Moon />}
+    </button>
+  );
+}
+
+function WalletButton() {
+  const { connected, address, openConnect, disconnect } = useApp();
+  const [open, setOpen] = useState(false);
+  if (!connected) return <button className="btn btn--primary" onClick={openConnect}><Wallet /><span>Connect</span></button>;
+  return (
+    <div style={{ position: 'relative' }}>
+      <button className="wallet-btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <span className="num">{shortAddr(address!)}</span><span className="avatar" aria-hidden="true" />
+      </button>
+      {open && (
+        <div className="menu" role="menu" onMouseLeave={() => setOpen(false)}>
+          <Link role="menuitem" to="/account" onClick={() => setOpen(false)}><User size={17} />Profile</Link>
+          <Link role="menuitem" to="/account/wallet" onClick={() => setOpen(false)}><Wallet size={17} />Funds</Link>
+          <button role="menuitem" onClick={() => { setOpen(false); disconnect(); }}><LogOut size={17} />Disconnect</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function TestPill() {
+  return (
+    <span className="test-pill" title="Test mode: VLX here is tVLX and dollars are tUSD, test tokens on Polygon with no value. Nothing can be withdrawn as real money.">
+      <FlaskConical aria-hidden="true" /><span>Test mode</span><span className="sr-only">: tokens have no value</span>
+    </span>
+  );
+}
+
+function useCollapsed() {
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem('vx-sidebar') === 'collapsed');
+  useEffect(() => {
+    localStorage.setItem('vx-sidebar', collapsed ? 'collapsed' : 'open');
+  }, [collapsed]);
+  useEffect(() => {
+    // "[" toggles the sidebar, like many desktop apps. Ignored while typing.
+    const fn = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (e.key !== '[' || e.metaKey || e.ctrlKey || e.altKey || t.closest('input, textarea, select, [contenteditable]')) return;
+      setCollapsed((c) => !c);
+    };
+    window.addEventListener('keydown', fn);
+    return () => window.removeEventListener('keydown', fn);
+  }, []);
+  return [collapsed, setCollapsed] as const;
+}
+
+export function AppLayout() {
+  const { setPaletteOpen, connected } = useApp();
+  const [collapsed, setCollapsed] = useCollapsed();
+  return (
+    <>
+      <a className="skip-link" href="#main">Skip to content</a>
+      <div className="shell" data-collapsed={collapsed}>
+        <aside className="sidebar" aria-label="Main">
+          <Link to="/" aria-label="VelnoraDex home"><Logo /></Link>
+          <nav className="stack" style={{ gap: 4 }} aria-label="Product">
+            {PRODUCT.map(({ to, label, icon: Icon }) => (
+              <NavLink key={to} to={to} className="nav-item" title={label}><Icon /><span>{label}</span>{to === '/markets' && <span className="badge badge--up">Live</span>}</NavLink>
+            ))}
+            <div className="nav-label">Account</div>
+            <NavLink to="/account" className="nav-item" title="Account"><User /><span>Account</span></NavLink>
+          </nav>
+          <div className="sidebar__foot">
+            {!connected && !collapsed && (
+              <div className="promo">
+                <strong>Got an invite?</strong>
+                <p>Connect your wallet and buy your first VLX from $1.</p>
+                <Link className="btn btn--secondary btn--sm btn--block" to="/token">See VLX</Link>
+              </div>
+            )}
+            <button className="nav-item collapse-btn" onClick={() => setCollapsed((c) => !c)} aria-expanded={!collapsed} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={(collapsed ? 'Expand' : 'Collapse') + ' sidebar  ['}>
+              {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}<span>Collapse</span><kbd aria-hidden="true">[</kbd>
+            </button>
+          </div>
+        </aside>
+        <div className="main">
+          <header className="topbar">
+            <Link to="/" aria-label="VelnoraDex home"><Logo /></Link>
+            <button className="search-trigger" onClick={() => setPaletteOpen(true)} aria-label="Search markets, perps and pages">
+              <Search /><span>Search markets, perps…</span><kbd>/</kbd>
+            </button>
+            <div className="topbar__actions">
+              <TestPill />
+              <ThemeButton />
+              <WalletButton />
+            </div>
+          </header>
+          <main id="main" className="content" tabIndex={-1}><Outlet /></main>
+          <Footer app />
+        </div>
+      </div>
+      <nav className="tabbar" aria-label="Product">
+        {PRODUCT.map(({ to, label, icon: Icon }) => (
+          <NavLink key={to} to={to}><Icon aria-hidden="true" />{label}</NavLink>
+        ))}
+      </nav>
+      <Overlays />
+    </>
+  );
+}
+
+function Overlays() {
+  return (<><ConnectDialog /><CommandPalette /><Toasts /><ScrollRestoration /></>);
+}
+
+export function SiteLayout() {
+  const [scrolled, setScrolled] = useState(false);
+  const [menu, setMenu] = useState(false);
+  useEffect(() => {
+    const fn = () => setScrolled(window.scrollY > 8);
+    fn(); window.addEventListener('scroll', fn, { passive: true });
+    return () => window.removeEventListener('scroll', fn);
+  }, []);
+  const links = [['/markets', 'Predict'], ['/perps', 'Trade'], ['/fantasy', 'Play'], ['/token', 'VLX'], ['/how-it-works', 'How it works']];
+  return (
+    <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
+      <a className="skip-link" href="#main">Skip to content</a>
+      <header className={`site-header${scrolled ? ' scrolled' : ''}`}>
+        <div className="site-header__in">
+          <Link to="/" aria-label="VelnoraDex home"><Logo /></Link>
+          <nav className="site-nav" aria-label="Main">{links.map(([to, l]) => <Link key={to} to={to}>{l}</Link>)}</nav>
+          <div className="site-header__actions">
+            <TestPill />
+            <ThemeButton />
+            <Link className="btn btn--primary hide-sm" to="/home">Open the app</Link>
+            <button className="btn btn--ghost btn--icon menu-btn" aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} onClick={() => setMenu((m) => !m)}>{menu ? <X /> : <Menu />}</button>
+          </div>
+        </div>
+        <nav className="mobile-menu" data-open={menu} aria-label="Mobile" onClick={(e) => { if ((e.target as HTMLElement).closest('a')) setMenu(false); }}>
+          {links.map(([to, l]) => <Link key={to} to={to}>{l}</Link>)}
+          <Link className="btn btn--primary" to="/home" style={{ marginTop: 8 }}>Open the app</Link>
+        </nav>
+      </header>
+      <main id="main" tabIndex={-1} style={{ flex: 1 }}><Outlet /></main>
+      <SiteFooter />
+      <Overlays />
+    </div>
+  );
+}
+
+export function Footer({ app }: { app?: boolean }) {
+  return (
+    <footer className={`footer${app ? ' app-footer' : ''}`}>
+      <div className="footer__in">
+        {!app && (
+          <div className="footer__grid">
+            <div className="stack" style={{ gap: 12 }}>
+              <Logo />
+              <p className="muted" style={{ maxWidth: 34 + 'ch' }}>Predict, trade and play from one balance. Every reward is paid in VLX.</p>
+            </div>
+            <div><h4>Product</h4><ul>{PRODUCT.map((p) => <li key={p.to}><Link to={p.to}>{p.label}</Link></li>)}</ul></div>
+            <div><h4>Your account</h4><ul><li><Link to="/account">Profile</Link></li><li><Link to="/account/wallet">Funds</Link></li><li><Link to="/account/team">Team</Link></li><li><Link to="/account/positions">Open positions</Link></li><li><Link to="/account/history">Activity</Link></li></ul></div>
+            <div><h4>Help</h4><ul><li><Link to="/how-it-works">How it works</Link></li><li><Link to="/how-it-works#faq">FAQ</Link></li><li><Link to="/status">Status</Link></li></ul></div>
+          </div>
+        )}
+        <p className="footer__risk">Trading, predicting and staking on VelnoraDex involve risk and may not suit everyone. You can lose the full amount you put in. Rewards come from a shared pool and are not guaranteed. Only use money you can afford to lose, and check that these products are legal where you live.</p>
+        <div className="footer__base">
+          <span>© 2026 VelnoraDex</span>
+          <span className="row" style={{ gap: 18 }}><Link to="/terms">Terms of Service</Link><Link to="/privacy">Privacy Policy</Link><Link to="/status">Status</Link></span>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+const RISK = 'Trading, predicting and staking on VelnoraDex involve risk and may not suit everyone. You can lose the full amount you put in. Rewards come from a shared pool and are not guaranteed. Only use money you can afford to lose, and check that these products are legal where you live.';
+
+/** Marketing-site footer: brand + status, link columns, start card, risk callout, wordmark. */
+function SiteFooter() {
+  const cols: [string, [string, string][]][] = [
+    ['Product', PRODUCT.map((p) => [p.to, p.label])],
+    ['Your account', [['/account', 'Profile'], ['/account/wallet', 'Funds'], ['/account/team', 'Team'], ['/account/positions', 'Open positions'], ['/account/history', 'Activity']]],
+    ['Help', [['/how-it-works', 'How it works'], ['/how-it-works#faq', 'FAQ'], ['/status', 'Status'], ['/terms', 'Terms of Service'], ['/privacy', 'Privacy Policy']]],
+  ];
+  return (
+    <footer className="sfoot">
+      <div className="sfoot__in">
+        <div className="sfoot__top">
+          <div className="sfoot__brand">
+            <Logo />
+            <p>Predict, trade and play from one balance. Every reward is paid in VLX.</p>
+            <Link to="/status" className="sfoot__status"><span className="dot" aria-hidden="true" />All systems normal</Link>
+          </div>
+          <nav className="sfoot__cols" aria-label="Footer">
+            {cols.map(([h, links]) => (
+              <div key={h}>
+                <h4>{h}</h4>
+                <ul>{links.map(([to, l]) => <li key={to}><Link to={to}>{l}</Link></li>)}</ul>
+              </div>
+            ))}
+          </nav>
+          <div className="sfoot__start">
+            <strong>Start with $1</strong>
+            <p>Connect a wallet, enter an invite code and buy your first VLX.</p>
+            <Link className="btn btn--primary btn--block" to="/home">Open the app <ArrowRight /></Link>
+          </div>
+        </div>
+        <p className="sfoot__risk"><Info aria-hidden="true" /><span>{RISK}</span></p>
+        <div className="sfoot__mark" aria-hidden="true">VelnoraDex</div>
+        <div className="sfoot__base">
+          <span>© 2026 VelnoraDex. Test mode: tokens have no value.</span>
+          <button className="sfoot__top-btn" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>Back to top <ArrowUp /></button>
+        </div>
+      </div>
+    </footer>
+  );
+}
