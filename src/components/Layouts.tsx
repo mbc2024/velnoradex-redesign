@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router';
-import { ArrowRight, ArrowUp, CandlestickChart, Info, FlaskConical, Gem, LayoutGrid, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Search, Sun, Target, Trophy, User, Wallet, X } from 'lucide-react';
+import { ArrowRight, ArrowUp, CandlestickChart, Info, FlaskConical, Gem, History, Layers, Users, LayoutGrid, LogOut, Menu, Moon, Search, Sun, Target, Trophy, User, Wallet, X } from 'lucide-react';
 import { useApp } from '../state/app';
 import { Logo } from './ui';
 import { CommandPalette, ConnectDialog, Toasts } from './Overlays';
@@ -36,6 +36,9 @@ function WalletButton() {
         <div className="menu" role="menu" onMouseLeave={() => setOpen(false)}>
           <Link role="menuitem" to="/account" onClick={() => setOpen(false)}><User size={17} />Profile</Link>
           <Link role="menuitem" to="/account/wallet" onClick={() => setOpen(false)}><Wallet size={17} />Funds</Link>
+          <Link role="menuitem" to="/account/team" onClick={() => setOpen(false)}><Users size={17} />Team</Link>
+          <Link role="menuitem" to="/account/positions" onClick={() => setOpen(false)}><Layers size={17} />Open positions</Link>
+          <Link role="menuitem" to="/account/history" onClick={() => setOpen(false)}><History size={17} />Activity</Link>
           <button role="menuitem" onClick={() => { setOpen(false); disconnect(); }}><LogOut size={17} />Disconnect</button>
         </div>
       )}
@@ -51,76 +54,47 @@ function TestPill() {
   );
 }
 
-function useCollapsed() {
-  const [collapsed, setCollapsed] = useState(() => localStorage.getItem('vx-sidebar') === 'collapsed');
-  useEffect(() => {
-    localStorage.setItem('vx-sidebar', collapsed ? 'collapsed' : 'open');
-  }, [collapsed]);
-  useEffect(() => {
-    // "[" toggles the sidebar, like many desktop apps. Ignored while typing.
-    const fn = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement;
-      if (e.key !== '[' || e.metaKey || e.ctrlKey || e.altKey || t.closest('input, textarea, select, [contenteditable]')) return;
-      setCollapsed((c) => !c);
-    };
-    window.addEventListener('keydown', fn);
-    return () => window.removeEventListener('keydown', fn);
-  }, []);
-  return [collapsed, setCollapsed] as const;
-}
-
 export function AppLayout() {
-  const { setPaletteOpen, connected } = useApp();
-  const [collapsed, setCollapsed] = useCollapsed();
+  const { setPaletteOpen } = useApp();
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const fn = () => setScrolled(window.scrollY > 4);
+    fn(); window.addEventListener('scroll', fn, { passive: true });
+    return () => window.removeEventListener('scroll', fn);
+  }, []);
   return (
-    <>
+    <div className="app">
       <a className="skip-link" href="#main">Skip to content</a>
-      <div className="shell" data-collapsed={collapsed}>
-        <aside className="sidebar" aria-label="Main">
+      <header className={`appbar${scrolled ? ' scrolled' : ''}`}>
+        <div className="appbar__in">
           <Link to="/" aria-label="VelnoraDex home"><Logo /></Link>
-          <nav className="stack" style={{ gap: 4 }} aria-label="Product">
+          <nav className="appnav" aria-label="Product">
             {PRODUCT.map(({ to, label, icon: Icon }) => (
-              <NavLink key={to} to={to} className="nav-item" title={label}><Icon /><span>{label}</span>{to === '/markets' && <span className="badge badge--up">Live</span>}</NavLink>
+              <NavLink key={to} to={to} className="appnav__link">
+                <Icon aria-hidden="true" /><span>{label}</span>
+                {to === '/markets' && <span className="live-dot" aria-label="Live markets" />}
+              </NavLink>
             ))}
-            <div className="nav-label">Account</div>
-            <NavLink to="/account" className="nav-item" title="Account"><User /><span>Account</span></NavLink>
           </nav>
-          <div className="sidebar__foot">
-            {!connected && !collapsed && (
-              <div className="promo">
-                <strong>Got an invite?</strong>
-                <p>Connect your wallet and buy your first VLX from $1.</p>
-                <Link className="btn btn--secondary btn--sm btn--block" to="/token">See VLX</Link>
-              </div>
-            )}
-            <button className="nav-item collapse-btn" onClick={() => setCollapsed((c) => !c)} aria-expanded={!collapsed} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={(collapsed ? 'Expand' : 'Collapse') + ' sidebar  ['}>
-              {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}<span>Collapse</span><kbd aria-hidden="true">[</kbd>
-            </button>
-          </div>
-        </aside>
-        <div className="main">
-          <header className="topbar">
-            <Link to="/" aria-label="VelnoraDex home"><Logo /></Link>
+          <div className="appbar__actions">
             <button className="search-trigger" onClick={() => setPaletteOpen(true)} aria-label="Search markets, perps and pages">
-              <Search /><span>Search markets, perps…</span><kbd>/</kbd>
+              <Search /><span>Search</span><kbd>/</kbd>
             </button>
-            <div className="topbar__actions">
-              <TestPill />
-              <ThemeButton />
-              <WalletButton />
-            </div>
-          </header>
-          <main id="main" className="content" tabIndex={-1}><Outlet /></main>
-          <Footer app />
+            <TestPill />
+            <ThemeButton />
+            <WalletButton />
+          </div>
         </div>
-      </div>
+      </header>
+      <main id="main" className="content" tabIndex={-1}><Outlet /></main>
+      <Footer app />
       <nav className="tabbar" aria-label="Product">
         {PRODUCT.map(({ to, label, icon: Icon }) => (
           <NavLink key={to} to={to}><Icon aria-hidden="true" />{label}</NavLink>
         ))}
       </nav>
       <Overlays />
-    </>
+    </div>
   );
 }
 
