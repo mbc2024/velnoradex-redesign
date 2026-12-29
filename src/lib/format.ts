@@ -23,6 +23,7 @@ export function timeLeft(iso: string, now = Date.now()) {
   const d = Math.floor(s / 86400); s -= d * 86400;
   const h = Math.floor(s / 3600); s -= h * 3600;
   const m = Math.floor(s / 60);
+  if (d >= 30) return `${Math.round(d / 30.44)}mo`;
   if (d > 0) return `${d}d ${h}h`;
   if (h > 0) return `${h}h ${m}m`;
   return `${m}m`;

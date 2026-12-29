@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Bitcoin, Clock, Cpu, Globe, Landmark, Leaf, Swords, Trophy, Wallet } from 'lucide-react';
 import type { Category, Market } from '../data/mock';
-import { cx, dateTime, usd, usdCompact } from '../lib/format';
+import { cx, dateTime, usd, usdCompact, timeLeft } from '../lib/format';
 import { useApp } from '../state/app';
-import { Dialog, ProbRing, Segmented } from './ui';
+import { Dialog, Segmented } from './ui';
 
 export const CAT_ICON: Record<Category, typeof Bitcoin> = {
   Crypto: Bitcoin, Sports: Trophy, Esports: Swords, Politics: Landmark, Economy: Globe, Climate: Leaf, AI: Cpu,
@@ -13,53 +13,52 @@ export const CAT_ICON: Record<Category, typeof Bitcoin> = {
 export function MarketCard({ m, onOpen }: { m: Market; onOpen: (m: Market, outcome?: number, side?: 'Yes' | 'No') => void }) {
   const Icon = CAT_ICON[m.category];
   const binary = m.outcomes.length === 1;
-  const top = [...m.outcomes].sort((a, b) => b.chance - a.chance).slice(0, 2);
+  const top = [...m.outcomes].sort((a, b) => b.chance - a.chance).slice(0, 3);
   const more = m.outcomes.length - top.length;
+  const yes = m.outcomes[0].chance;
   return (
-    <article className="card market">
-      <div className="market__top">
-        <span className="market__icon" aria-hidden="true"><Icon /></span>
-        <div className="grow">
-          <div className="market__tags">
-            <span>{m.category} · {m.tag}</span>
-            {m.live && <span className="badge badge--down"><span className="dot dot--pulse" />Live</span>}
-            {m.isNew && <span className="badge badge--brand">New</span>}
-          </div>
-          <h3 className="market__q clamp-2"><button onClick={() => onOpen(m)}>{m.question}</button></h3>
-        </div>
-        {binary && <ProbRing value={m.outcomes[0].chance} />}
-      </div>
+    <article className={`card mk mk--${m.category.toLowerCase()}`}>
+      <header className="mk__head">
+        <span className="mk__cat"><Icon aria-hidden="true" />{m.tag}</span>
+        {m.live ? <span className="mk__live"><span className="dot dot--pulse" />Live</span>
+          : m.isNew ? <span className="mk__new">New</span> : null}
+        <span className="mk__time" title={'Closes ' + dateTime(m.closes)}><Clock aria-hidden="true" />{timeLeft(m.closes)}</span>
+      </header>
+
+      <h3 className="mk__q clamp-2"><button onClick={() => onOpen(m)}>{m.question}</button></h3>
 
       {binary ? (
-        <div className="market__yn">
-          <button className="yn yn--yes" onClick={() => onOpen(m, 0, 'Yes')}>Yes <span className="num">{m.outcomes[0].chance}¢</span></button>
-          <button className="yn yn--no" onClick={() => onOpen(m, 0, 'No')}>No <span className="num">{100 - m.outcomes[0].chance}¢</span></button>
+        <div className="mk__bin">
+          <div className="mk__odds">
+            <strong className="num">{yes}%</strong><span>chance of Yes</span>
+          </div>
+          <div className="mk__split" aria-hidden="true"><span style={{ width: `${yes}%` }} /><span /></div>
+          <div className="mk__buy">
+            <button className="mk__btn mk__btn--yes" onClick={() => onOpen(m, 0, 'Yes')}>Buy Yes <span className="num">{yes}¢</span></button>
+            <button className="mk__btn mk__btn--no" onClick={() => onOpen(m, 0, 'No')}>Buy No <span className="num">{100 - yes}¢</span></button>
+          </div>
         </div>
       ) : (
-        <ul className="market__outcomes">
-          {top.map((o) => {
+        <ol className="mk__list">
+          {top.map((o, i) => {
             const idx = m.outcomes.indexOf(o);
             return (
               <li key={o.label}>
-                <div className="market__orow">
+                <button className={`mk__row${i === 0 ? ' lead' : ''}`} onClick={() => onOpen(m, idx, 'Yes')} aria-label={`${o.label}, ${o.chance}% chance. Buy Yes at ${o.chance} cents`}>
+                  <span className="mk__fill" style={{ width: `${o.chance}%` }} aria-hidden="true" />
                   <span className="truncate">{o.label}</span>
                   <strong className="num">{o.chance}%</strong>
-                  <span className="market__mini">
-                    <button className="yn yn--yes yn--sm" onClick={() => onOpen(m, idx, 'Yes')} aria-label={`Buy Yes on ${o.label} at ${o.chance} cents`}>Yes</button>
-                    <button className="yn yn--no yn--sm" onClick={() => onOpen(m, idx, 'No')} aria-label={`Buy No on ${o.label} at ${100 - o.chance} cents`}>No</button>
-                  </span>
-                </div>
-                <div className="bar" aria-hidden="true"><span style={{ width: `${o.chance}%` }} /></div>
+                </button>
               </li>
             );
           })}
-        </ul>
+        </ol>
       )}
 
-      <footer className="market__foot">
-        <span className="num">{usdCompact(m.volume)} vol</span>
-        <span className="row" style={{ gap: 6 }}><Clock size={14} aria-hidden="true" />Closes {dateTime(m.closes)}</span>
-        {more > 0 && <button className="link-more" onClick={() => onOpen(m)}>+{more} more</button>}
+      <footer className="mk__foot">
+        <span><span className="num">{usdCompact(m.volume)}</span> traded</span>
+        {more > 0 ? <button className="mk__more" onClick={() => onOpen(m)}>+{more} more outcomes</button>
+          : <button className="mk__more" onClick={() => onOpen(m)}>Details</button>}
       </footer>
     </article>
   );
