@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { ArrowLeft, Search, Wallet } from 'lucide-react';
 import { PERPS, POSITIONS, series, type PerpClass } from '../data/mock';
 import { AreaChart, Coin, Empty, Segmented, Sparkline } from '../components/ui';
@@ -10,7 +10,6 @@ const CLASSES: ('All' | PerpClass)[] = ['All', 'Crypto', 'Stocks', 'Commodities'
 type SortKey = 'volume' | 'movers' | 'oi' | 'name';
 
 export default function Perps() {
-  const nav = useNavigate();
   const [cls, setCls] = useState<'All' | PerpClass>('All');
   const [q, setQ] = useState('');
   const [sort, setSort] = useState<SortKey>('volume');
@@ -24,60 +23,72 @@ export default function Perps() {
   }, [cls, q, sort]);
   const totals = { vol: PERPS.reduce((s, p) => s + p.volume, 0), oi: PERPS.reduce((s, p) => s + p.oi, 0) };
 
+  const counts = Object.fromEntries(CLASSES.map((c) => [c, c === 'All' ? PERPS.length : PERPS.filter((p) => p.cls === c).length]));
+  const SORTS: [SortKey, string][] = [['volume', 'Volume'], ['movers', 'Top movers'], ['oi', 'Open interest'], ['name', 'Name']];
+
   return (
     <>
-      <div className="page-head">
-        <div>
-          <h1>Perps</h1>
+      <section className="px-hero" aria-labelledby="px-h">
+        <div className="px-hero__copy">
+          <h1 id="px-h">Perps</h1>
           <p>Trade crypto, stocks, indices and commodities with up to 50x leverage.</p>
         </div>
-        <dl className="head-stats">
+        <dl className="px-hero__stats">
           <div><dt>24h volume</dt><dd className="num">{usdCompact(totals.vol)}</dd></div>
           <div><dt>Open interest</dt><dd className="num">{usdCompact(totals.oi)}</dd></div>
           <div><dt>Markets</dt><dd className="num">{PERPS.length}</dd></div>
         </dl>
-      </div>
+      </section>
 
-      <div className="toolbar">
-        <div className="chips" role="toolbar" aria-label="Asset class">
-          {CLASSES.map((c) => <button key={c} className="chip" aria-pressed={c === cls} onClick={() => setCls(c)}>{c}</button>)}
-        </div>
-        <div className="toolbar__right">
-          <div className="input-group toolbar__search"><Search aria-hidden="true" /><input className="input" type="search" placeholder="Search markets" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search perps" /></div>
-          <select className="select toolbar__sort" value={sort} onChange={(e) => setSort(e.target.value as SortKey)} aria-label="Sort">
-            <option value="volume">Volume</option><option value="movers">Top movers</option><option value="oi">Open interest</option><option value="name">Name</option>
-          </select>
-        </div>
-      </div>
-
-      <div className="card perps-table" style={{ marginTop: 20 }}>
-        <div className="table-wrap">
-          <table className="table">
-            <thead>
-              <tr><th>Market</th><th className="r">Price</th><th className="r">24h</th><th className="hide-md">Last 24h</th><th className="r hide-md">24h volume</th><th className="r hide-lg">Open interest</th><th className="r hide-lg">Funding / 1h</th><th className="r">Max</th></tr>
-            </thead>
-            <tbody>
-              {list.map((p) => (
-                <tr key={p.symbol} className="clickable" onClick={() => nav(`/perps/${p.symbol}`)}>
-                  <td>
-                    <Link to={`/perps/${p.symbol}`} className="row" style={{ gap: 12 }} onClick={(e) => e.stopPropagation()}>
-                      <Coin label={p.symbol} color={p.color} />
-                      <span><strong>{p.symbol}-USD</strong><span className="faint" style={{ display: 'block', fontSize: 13 }}>{p.name} · {p.cls}</span></span>
-                    </Link>
-                  </td>
-                  <td className="r num"><strong>{price(p.price)}</strong></td>
-                  <td className={cx('r num', p.change >= 0 ? 'up' : 'down')}>{pct(p.change)}</td>
-                  <td className="hide-md"><Sparkline data={sparks[p.symbol]} /></td>
-                  <td className="r num hide-md">{usdCompact(p.volume)}</td>
-                  <td className="r num hide-lg">{usdCompact(p.oi)}</td>
-                  <td className={cx('r num hide-lg', p.funding >= 0 ? 'up' : 'down')}>{pct(p.funding, 4)}</td>
-                  <td className="r"><span className="badge">{p.lev}x</span></td>
-                </tr>
+      <div className="px-layout">
+        <aside className="px-filters" aria-label="Filter markets">
+          <div className="input-group"><Search aria-hidden="true" /><input className="input" type="search" placeholder="Search markets" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search perps" /></div>
+          <div>
+            <p className="px-filters__label">Asset class</p>
+            <div className="px-filters__list" role="toolbar" aria-label="Asset class">
+              {CLASSES.map((c) => (
+                <button key={c} className="px-filter" aria-pressed={c === cls} onClick={() => setCls(c)}><span>{c}</span><span className="num faint">{counts[c]}</span></button>
               ))}
-            </tbody>
-          </table>
+            </div>
+          </div>
+          <div>
+            <p className="px-filters__label">Sort</p>
+            <div className="px-filters__list" role="radiogroup" aria-label="Sort">
+              {SORTS.map(([k, l]) => (
+                <button key={k} role="radio" aria-checked={sort === k} className="px-filter px-filter--radio" onClick={() => setSort(k)}><span className="px-radio" aria-hidden="true" />{l}</button>
+              ))}
+            </div>
+          </div>
+        </aside>
+
+        <div className="px-main">
+          <p className="faint" style={{ fontSize: 13.5, marginBottom: 12 }} aria-live="polite">{list.length} market{list.length === 1 ? '' : 's'}</p>
+          {list.length ? (
+            <ul className="px-grid">
+              {list.map((p) => (
+                <li key={p.symbol}>
+                  <Link to={`/perps/${p.symbol}`} className={cx('px-card', p.change >= 0 ? 'is-up' : 'is-down')}>
+                    <span className="px-card__head">
+                      <Coin label={p.symbol} color={p.color} />
+                      <span className="grow" style={{ minWidth: 0 }}><strong>{p.symbol}-USD</strong><span className="faint truncate" style={{ display: 'block', fontSize: 12.5 }}>{p.name} · {p.cls}</span></span>
+                      <span className="badge">{p.lev}x</span>
+                    </span>
+                    <span className="px-card__price">
+                      <strong className="num">{price(p.price)}</strong>
+                      <span className="px-card__chg num">{pct(p.change)}</span>
+                    </span>
+                    <Sparkline data={sparks[p.symbol]} up={p.change >= 0} width={260} height={40} />
+                    <dl className="px-card__stats">
+                      <div><dt>24h volume</dt><dd className="num">{usdCompact(p.volume)}</dd></div>
+                      <div><dt>Open interest</dt><dd className="num">{usdCompact(p.oi)}</dd></div>
+                      <div><dt>Funding / 1h</dt><dd className={cx('num', p.funding >= 0 ? 'up' : 'down')}>{pct(p.funding, 4)}</dd></div>
+                    </dl>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : <div className="card"><Empty icon={<Search />} title="No markets match">Try another asset class or search term.</Empty></div>}
         </div>
-        {!list.length && <Empty icon={<Search />} title="No markets match">Try another asset class or search term.</Empty>}
       </div>
     </>
   );

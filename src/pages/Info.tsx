@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router';
 import { useEffect, useMemo } from 'react';
-import { AlertTriangle, ArrowRight, CircleCheck, CircleX, Compass, Plus, Target, Trophy, Wallet } from 'lucide-react';
+import { AlertTriangle, ArrowRight, CircleCheck, CircleX, Compass, HelpCircle, Plus, Receipt, Target, Trophy, Wallet } from 'lucide-react';
 import { SERVICES, type ServiceState } from '../data/mock';
 import { LEGAL } from '../data/legal';
 import { useNow } from '../components/ui';
@@ -37,37 +37,43 @@ export function HowItWorks() {
   const { hash } = useLocation();
   useEffect(() => { if (hash) document.querySelector(hash)?.scrollIntoView(); }, [hash]);
   return (
-    <>
-      <div className="page-head"><div><h1>How VelnoraDex works</h1><p>Trade on real-world outcomes, or build a fantasy team for today’s matches. Here’s what happens at each step.</p></div></div>
-      <nav className="chips" aria-label="On this page" style={{ marginBottom: 24 }}>
-        {FLOWS.map((f) => <a key={f.id} className="chip" href={`#${f.id}`}><f.icon aria-hidden="true" />{f.title}</a>)}
-        <a className="chip" href="#fees">Fees</a><a className="chip" href="#faq">Questions</a>
-      </nav>
-      <div className="stack" style={{ gap: 20 }}>
-        {FLOWS.map((f) => (
-          <section key={f.id} id={f.id} className="card card--pad flow" aria-labelledby={`${f.id}-h`}>
-            <div className="flow__head">
+    <div className="hw">
+      <aside className="hw-toc" aria-label="On this page">
+        <p className="px-filters__label">On this page</p>
+        {FLOWS.map((f) => <a key={f.id} href={`#${f.id}`}><f.icon aria-hidden="true" />{f.title}</a>)}
+        <a href="#fees"><Receipt aria-hidden="true" />Fees</a>
+        <a href="#faq"><HelpCircle aria-hidden="true" />Questions</a>
+      </aside>
+      <div className="hw-main">
+        <header className="hw-head">
+          <h1>How VelnoraDex works</h1>
+          <p>Trade on real-world outcomes, or build a fantasy team for today’s matches. Here’s what happens at each step.</p>
+        </header>
+        {FLOWS.map((f, k) => (
+          <section key={f.id} id={f.id} className="hw-flow" aria-labelledby={`${f.id}-h`}>
+            <div className="hw-flow__side">
+              <span className="hw-flow__n num">0{k + 1}</span>
               <span className="bento__icon"><f.icon /></span>
-              <h2 id={`${f.id}-h`} style={{ fontSize: 22 }}>{f.title}</h2>
-              <Link className="btn btn--secondary btn--sm" to={f.cta[1]}>{f.cta[0]}<ArrowRight /></Link>
+              <h2 id={`${f.id}-h`}>{f.title}</h2>
+              <Link className="btn btn--primary btn--sm" to={f.cta[1]}>{f.cta[0]}<ArrowRight /></Link>
             </div>
-            <ol className="flow__steps">{f.steps.map((s, i) => <li key={s}><span className="num">{i + 1}</span><p>{s}</p></li>)}</ol>
+            <ol className="hw-steps">{f.steps.map((s, i) => <li key={s}><span className="num">{i + 1}</span><p>{s}</p></li>)}</ol>
           </section>
         ))}
-        <section id="fees" className="card card--pad" aria-labelledby="fees-h">
-          <h2 id="fees-h" style={{ fontSize: 22, marginBottom: 14 }}>Fees</h2>
-          <div className="grid-2">
-            <div className="mini-card"><strong>Buying in a market</strong><p className="muted">A platform fee, shown on the ticket before you confirm.</p></div>
-            <div className="mini-card"><strong>Fantasy contests</strong><p className="muted">Part of each entry fee; the prize pool is shown on every contest.</p></div>
-          </div>
+        <section id="fees" className="hw-fees" aria-labelledby="fees-h">
+          <h2 id="fees-h">Fees</h2>
+          <dl>
+            <div><dt>Buying in a market</dt><dd>A platform fee, shown on the ticket before you confirm.</dd></div>
+            <div><dt>Fantasy contests</dt><dd>Part of each entry fee; the prize pool is shown on every contest.</dd></div>
+          </dl>
         </section>
         <section id="faq" aria-labelledby="faq-h">
-          <h2 id="faq-h" style={{ fontSize: 22, marginBottom: 14 }}>Questions</h2>
+          <h2 id="faq-h" className="hw-h2">Questions</h2>
           <div className="faq">{QA.map(([q, a]) => <details key={q}><summary>{q}<Plus aria-hidden="true" /></summary><p>{a}</p></details>)}</div>
         </section>
         <div className="notice notice--warn"><AlertTriangle /><span>Trading and contests involve risk: you can lose the full amount you put in. Only play with money you can afford to lose, and check that these products are legal where you live.</span></div>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -82,31 +88,36 @@ export function Status() {
   const worst = SERVICES.some((s) => s.state === 'down') ? 'down' : SERVICES.some((s) => s.state === 'slow') ? 'slow' : 'ok';
   const bars = useMemo(() => SERVICES.map((s, i) => Array.from({ length: 60 }, (_, k) => (s.state === 'slow' && k > 56) || ((k * 7 + i * 13) % 53 === 0) ? 'slow' : 'ok')), []);
   const headline = { ok: 'Everything is working', slow: 'Some things are slower than usual', down: 'Something is paused' }[worst];
+  const Big = STATE[worst].Icon;
   return (
     <>
-      <div className="page-head"><div><h1>VelnoraDex status</h1><p>Whether each part of VelnoraDex is working right now. If something is slower or paused, your money stays safe and it comes back by itself.</p></div></div>
-      <div className={cx('status-hero', worst)} role="status">
-        {(() => { const I = STATE[worst].Icon; return <I aria-hidden="true" />; })()}
-        <div><strong>{headline}</strong><span>Checked at {new Date(now).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} · updates every 30 seconds</span></div>
-      </div>
-      <div className="card" style={{ marginTop: 20 }}>
-        <ul className="status-list">
-          {SERVICES.map((s, i) => {
-            const st = STATE[s.state];
-            return (
-              <li key={s.name}>
-                <div className="status-list__top">
-                  <h2 className="status-list__name">{s.name}</h2>
-                  <span className={cx('status-tag', st.cls)}><st.Icon aria-hidden="true" />{st.label}</span>
-                </div>
-                <p className="muted" style={{ fontSize: 14 }}>{s.note}</p>
-                <div className="uptime" aria-label="Last 60 days">{bars[i].map((b, k) => <span key={k} className={b} />)}</div>
-                <div className="row between faint" style={{ fontSize: 12 }}><span>60 days ago</span><span>Today</span></div>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
+      <section className={cx('st-hero', worst)} aria-labelledby="st-h">
+        <div className="st-hero__copy">
+          <h1 id="st-h">VelnoraDex status</h1>
+          <p>Whether each part of VelnoraDex is working right now. If something is slower or paused, your money stays safe and it comes back by itself.</p>
+        </div>
+        <div className="st-hero__now" role="status">
+          <Big aria-hidden="true" />
+          <strong>{headline}</strong>
+          <span>Checked at {new Date(now).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} · updates every 30 seconds</span>
+        </div>
+      </section>
+      <ul className="st-grid">
+        {SERVICES.map((s, i) => {
+          const st = STATE[s.state];
+          return (
+            <li key={s.name} className={cx('st-tile', s.state)}>
+              <div className="row between" style={{ gap: 10 }}>
+                <h2 className="status-list__name">{s.name}</h2>
+                <span className={cx('status-tag', st.cls)}><st.Icon aria-hidden="true" />{st.label}</span>
+              </div>
+              <p className="muted" style={{ fontSize: 14 }}>{s.note}</p>
+              <div className="uptime" aria-label="Last 60 days">{bars[i].map((b, k) => <span key={k} className={b} />)}</div>
+              <div className="row between faint" style={{ fontSize: 12 }}><span>60 days ago</span><span>Today</span></div>
+            </li>
+          );
+        })}
+      </ul>
     </>
   );
 }

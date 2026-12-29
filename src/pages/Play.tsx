@@ -1,13 +1,14 @@
 import { useMemo, useState } from 'react';
 import { CalendarX, Clock, Info, Trophy, Users } from 'lucide-react';
 import { MATCHES, type Match } from '../data/mock';
-import { Dialog, Empty, Segmented, useNow } from '../components/ui';
+import { Dialog, Empty, useNow } from '../components/ui';
 import { useApp } from '../state/app';
-import { dateTime, timeLeft } from '../lib/format';
+import { cx, dateTime, timeLeft } from '../lib/format';
 
 const TABS = ['Upcoming', 'Live', 'Completed', 'My contests'] as const;
 const HUES = [262, 200, 160, 20, 330, 45, 290, 120];
 const crest = (name: string) => `hsl(${HUES[name.length % HUES.length]} 60% 52%)`;
+const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const initials = (name: string) => name.split(' ').map((w) => w[0]).join('').slice(0, 3).toUpperCase();
 
 export default function Play() {
@@ -26,59 +27,76 @@ export default function Play() {
 
   return (
     <>
-      <div className="page-head">
+      <section className="pl-hero" aria-labelledby="pl-h">
         <div>
-          <h1>Play</h1>
+          <h1 id="pl-h">Play</h1>
           <p>Pick a team from real line-ups. Points update live during the match.</p>
         </div>
-        <Segmented label="Sport" value={sport} onChange={setSport} options={['Cricket', 'Football'] as const} />
-      </div>
+        <div className="pl-sports" role="group" aria-label="Sport">
+          {(['Cricket', 'Football'] as const).map((s) => (
+            <button key={s} className="pl-sport" aria-pressed={sport === s} onClick={() => setSport(s)}>
+              <span className="pl-sport__icon" aria-hidden="true">{s === 'Cricket' ? '🏏' : '⚽'}</span>{s}
+            </button>
+          ))}
+        </div>
+      </section>
 
       <div className="tabs" role="tablist" aria-label="Contests">
-        {TABS.map((t) => <button key={t} role="tab" className="tab" aria-selected={t === tab} onClick={() => setTab(t)}>{t}{t === 'Live' && liveCount > 0 ? ` (${liveCount})` : ''}</button>)}
+        {TABS.map((t) => <button key={t} role="tab" className="tab" aria-selected={t === tab} onClick={() => setTab(t)}>{t === 'Live' && liveCount > 0 && <span className="live-dot" aria-hidden="true" style={{ marginRight: 8, display: 'inline-block', background: 'var(--down)', boxShadow: '0 0 0 3px var(--down-soft)' }} />}{t}{t === 'Live' && liveCount > 0 ? ` (${liveCount})` : ''}</button>)}
       </div>
 
-      <div style={{ marginTop: 24 }} className="stack">
-        {groups.length === 0 && (
-          <div className="card"><Empty icon={tab === 'My contests' ? <Trophy /> : <CalendarX />} title={tab === 'My contests' ? 'No contests yet' : `No ${tab.toLowerCase()} ${sport.toLowerCase()} matches`}>
-            {tab === 'My contests' ? 'Teams you create and contests you join will show up here.' : 'Check the Upcoming tab for matches you can join now.'}
-          </Empty></div>
-        )}
-        {groups.map(([league, ms]) => (
-          <section key={league} aria-labelledby={`lg-${league}`}>
-            <div className="row between" style={{ marginBottom: 12 }}>
-              <h2 id={`lg-${league}`} style={{ fontSize: 18 }}>{league}</h2>
-              <span className="faint" style={{ fontSize: 13.5 }}>{ms.length} match{ms.length > 1 ? 'es' : ''}</span>
-            </div>
-            <div className="match-grid">
-              {ms.map((m) => {
-                const soon = new Date(m.start).getTime() - now < 3 * 3600e3;
-                return (
-                  <article key={m.id} className="card match">
-                    <div className="row between">
-                      <span className="badge">{m.format}</span>
-                      {m.live ? <span className="badge badge--live"><span className="live-dot" aria-hidden="true" />Live</span> : <span className={`badge ${soon ? 'badge--warn' : ''}`}><Clock />{timeLeft(m.start, now)}</span>}
-                    </div>
-                    <div className="match__teams">
-                      <div className="match__team"><span className="crest" style={{ background: crest(m.home) }}>{initials(m.home)}</span><span>{m.home}</span></div>
-                      <span className="match__vs">vs</span>
-                      <div className="match__team"><span className="crest" style={{ background: crest(m.away) }}>{initials(m.away)}</span><span>{m.away}</span></div>
-                    </div>
-                    <div className="match__meta">
-                      <span>{dateTime(m.start)}</span>
-                      {m.lineups ? <span className="up row" style={{ gap: 5 }}><span className="dot" />Lineups out</span> : <span className="faint">Lineups ~30 min before</span>}
-                    </div>
-                    <div className="match__foot">
-                      <span><span className="faint" style={{ fontSize: 13 }}>Win up to</span> <strong className="num">${m.prize.toFixed(2)}</strong></span>
-                      {m.live ? <button className="btn btn--secondary btn--sm" onClick={() => setPicked(m)}>Live points</button> : <button className="btn btn--primary btn--sm" onClick={() => setPicked(m)}>Create team</button>}
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </section>
-        ))}
-      </div>
+      {groups.length === 0 ? (
+        <div className="card" style={{ marginTop: 24 }}><Empty icon={tab === 'My contests' ? <Trophy /> : <CalendarX />} title={tab === 'My contests' ? 'No contests yet' : `No ${tab.toLowerCase()} ${sport.toLowerCase()} matches`}>
+          {tab === 'My contests' ? 'Teams you create and contests you join will show up here.' : 'Check the Upcoming tab for matches you can join now.'}
+        </Empty></div>
+      ) : (
+        <div className="pl-layout">
+          <aside className="pl-leagues" aria-label="Leagues">
+            <p className="px-filters__label">Leagues</p>
+            {groups.map(([league, ms]) => (
+              <a key={league} href={`#lg-${slug(league)}`} className="pl-league"><Trophy aria-hidden="true" /><span className="grow">{league}</span><span className="num faint">{ms.length}</span></a>
+            ))}
+          </aside>
+          <div className="stack" style={{ gap: 28, minWidth: 0 }}>
+            {groups.map(([league, ms]) => (
+              <section key={league} id={`lg-${slug(league)}`} aria-labelledby={`lgh-${slug(league)}`} className="pl-group">
+                <div className="row between" style={{ marginBottom: 10 }}>
+                  <h2 id={`lgh-${slug(league)}`} style={{ fontSize: 18 }}>{league}</h2>
+                  <span className="faint" style={{ fontSize: 13.5 }}>{ms.length} match{ms.length > 1 ? 'es' : ''}</span>
+                </div>
+                <ul className="pl-tickets">
+                  {ms.map((m) => {
+                    const soon = new Date(m.start).getTime() - now < 3 * 3600e3;
+                    return (
+                      <li key={m.id} className={cx('pl-ticket', m.live && 'is-live')}>
+                        <div className="pl-ticket__time">
+                          {m.live
+                            ? <span className="badge badge--live"><span className="live-dot" aria-hidden="true" />Live</span>
+                            : <strong className={cx('num', soon && 'warn-text')}><Clock aria-hidden="true" />{timeLeft(m.start, now)}</strong>}
+                          <span className="faint num">{dateTime(m.start)}</span>
+                        </div>
+                        <div className="pl-ticket__teams">
+                          <span className="pl-team"><span className="crest" style={{ background: crest(m.home) }}>{initials(m.home)}</span><span>{m.home}</span></span>
+                          <span className="pl-vs">vs</span>
+                          <span className="pl-team pl-team--away"><span>{m.away}</span><span className="crest" style={{ background: crest(m.away) }}>{initials(m.away)}</span></span>
+                        </div>
+                        <div className="pl-ticket__meta">
+                          <span className="badge">{m.format}</span>
+                          {m.lineups ? <span className="up row" style={{ gap: 5, fontSize: 13 }}><span className="dot" />Lineups out</span> : <span className="faint" style={{ fontSize: 13 }}>Lineups ~30 min before</span>}
+                        </div>
+                        <div className="pl-ticket__cta">
+                          <span><span className="faint" style={{ fontSize: 12.5, display: 'block', whiteSpace: 'nowrap' }}>Win up to</span><strong className="num">${m.prize.toFixed(2)}</strong></span>
+                          {m.live ? <button className="btn btn--secondary btn--sm" onClick={() => setPicked(m)}>Live points</button> : <button className="btn btn--primary btn--sm" onClick={() => setPicked(m)}>Create team</button>}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ))}
+          </div>
+        </div>
+      )}
       <TeamDialog match={picked} onClose={() => setPicked(null)} />
     </>
   );

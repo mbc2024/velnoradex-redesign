@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router';
-import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Copy, Inbox, QrCode, ShieldCheck, Smartphone, Wallet } from 'lucide-react';
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CandlestickChart, Copy, Gem, Inbox, QrCode, ShieldCheck, Smartphone, Target, Trophy, Wallet } from 'lucide-react';
 import { ACTIVITY, CHAINS, COINS, DEMO, LEVELS, POSITIONS, VLX } from '../data/mock';
 import { useApp } from '../state/app';
 import { Empty, Segmented } from '../components/ui';
@@ -218,10 +218,16 @@ export function Login() {
   const next = params.get('next');
   useEffect(() => { if (connected && next?.startsWith('/')) nav(next, { replace: true }); }, [connected, next, nav]);
   return (
-    <div className="login">
-      <div className="card card--pad login__card">
-        <span className="bento__icon" style={{ width: 56, height: 56 }}><Wallet /></span>
-        <h1 style={{ fontSize: 28 }}>{connected ? 'You’re connected' : 'Connect your wallet'}</h1>
+    <div className="login-split">
+      <div className="login-split__art" aria-hidden="true">
+        <span className="orb__core" style={{ position: 'static', translate: 'none' }}>V</span>
+        <ul>
+          <li><Target />Predict</li><li><CandlestickChart />Trade</li><li><Trophy />Play</li><li><Gem />VLX</li>
+        </ul>
+      </div>
+      <div className="login-split__form">
+        <span className="bento__icon" style={{ width: 52, height: 52 }}><Wallet /></span>
+        <h1>{connected ? 'You’re connected' : 'Connect your wallet'}</h1>
         <p className="muted">Your wallet is your account. Signing in costs nothing: you only sign a message.</p>
         {connected ? <Link className="btn btn--primary btn--lg btn--block" to="/home">Go to Overview</Link> : (
           <>

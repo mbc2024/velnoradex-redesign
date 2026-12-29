@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { CalendarClock, Droplets, Gift, Info, Lock, Sparkles, Users, Wallet } from 'lucide-react';
+import { ArrowLeftRight, ArrowUpRight, CalendarClock, Droplets, Gift, Info, Layers, Lock, Sparkles, Users, Wallet } from 'lucide-react';
 import { COINS, DEMO, PLANS, TEAM_REWARDS, VLX, WITHDRAW_STEPS } from '../data/mock';
 import { Coin, Empty, Segmented, useNow } from '../components/ui';
 import { useApp } from '../state/app';
@@ -8,6 +8,7 @@ import { cx, usd, usdCompact } from '../lib/format';
 
 const TABS = ['Buy & sell', 'Stake', 'Team', 'Rewards', 'Withdraw'] as const;
 type Tab = (typeof TABS)[number];
+const TAB_ICON: Record<Tab, typeof Wallet> = { 'Buy & sell': ArrowLeftRight, Stake: Layers, Team: Users, Rewards: Sparkles, Withdraw: ArrowUpRight };
 
 export default function Token() {
   const { connected, openConnect } = useApp();
@@ -15,28 +16,39 @@ export default function Token() {
 
   return (
     <>
-      <div className="page-head">
-        <div className="row" style={{ gap: 14 }}>
-          <Coin label="VLX" color="linear-gradient(135deg,#c8f05a,#9b8cff)" size="lg" />
-          <div><h1>VLX</h1><p style={{ marginTop: 2 }}>Buy, stake and earn. Every reward is paid in VLX.</p></div>
+      <section className="tk-hero" aria-labelledby="tk-h">
+        <div className="tk-hero__top">
+          <div className="row" style={{ gap: 14 }}>
+            <Coin label="VLX" color="linear-gradient(135deg,#c8f05a,#9b8cff)" size="lg" />
+            <div><h1 id="tk-h">VLX</h1><p>Buy, stake and earn. Every reward is paid in VLX.</p></div>
+          </div>
+          <Link to="/account/team" className="btn btn--primary"><Gift />Invite friends</Link>
         </div>
-        <Link to="/account/team" className="btn btn--primary"><Gift />Invite friends</Link>
-      </div>
+        <dl className="tk-hero__stats">
+          <div><dt>VLX price</dt><dd><span className="num">{usd(VLX.price, 4)}</span><span className="up num tk-hero__chg">▲ 0.0% today</span></dd></div>
+          <div><dt>Liquidity</dt><dd className="num">{usdCompact(VLX.liquidity)}</dd></div>
+          <div><dt>LP reserve</dt><dd className="num">{usdCompact(VLX.lpReserve).replace('$', '')} VLX</dd></div>
+        </dl>
+        <Sale />
+      </section>
 
-      <div className="tabs tabs--pill" role="tablist" aria-label="VLX">
-        {TABS.map((t) => <button key={t} role="tab" className="tab" aria-selected={t === tab} onClick={() => setTab(t)}>{t}</button>)}
-      </div>
-
-      {!connected && (
-        <p className="signin-note"><Info aria-hidden="true" /><span><button className="link" onClick={openConnect}>Sign in</button> to see your VLX balance, stakes and income.</span></p>
-      )}
-
-      <div role="tabpanel" aria-label={tab} className="stack" style={{ gap: 20 }}>
-        {tab === 'Buy & sell' && <BuySell />}
-        {tab === 'Stake' && <StakeTab />}
-        {tab === 'Team' && <TeamTab />}
-        {tab === 'Rewards' && <RewardsTab />}
-        {tab === 'Withdraw' && <WithdrawTab />}
+      <div className="tk-layout">
+        <nav className="tk-tabs" role="tablist" aria-label="VLX" aria-orientation="vertical">
+          {TABS.map((t) => {
+            const Icon = TAB_ICON[t];
+            return <button key={t} role="tab" className="tk-tab" aria-selected={t === tab} onClick={() => setTab(t)}><Icon aria-hidden="true" />{t}</button>;
+          })}
+        </nav>
+        <div role="tabpanel" aria-label={tab} className="stack" style={{ gap: 20, minWidth: 0 }}>
+          {!connected && (
+            <p className="signin-note"><Info aria-hidden="true" /><span><button className="link" onClick={openConnect}>Sign in</button> to see your VLX balance, stakes and income.</span></p>
+          )}
+          {tab === 'Buy & sell' && <BuySell />}
+          {tab === 'Stake' && <StakeTab />}
+          {tab === 'Team' && <TeamTab />}
+          {tab === 'Rewards' && <RewardsTab />}
+          {tab === 'Withdraw' && <WithdrawTab />}
+        </div>
       </div>
     </>
   );
@@ -63,10 +75,10 @@ function Sale() {
   const left = Math.max(0, new Date(VLX.saleEnds).getTime() - now);
   const cd = [Math.floor(left / 864e5), Math.floor(left / 36e5) % 24, Math.floor(left / 6e4) % 60, Math.floor(left / 1e3) % 60];
   return (
-    <section className="sale card" aria-labelledby="sale-h">
+    <section className="tk-sale" aria-labelledby="sale-h">
       <div>
         <span className="badge badge--brand"><CalendarClock />Launch sale</span>
-        <h2 id="sale-h" style={{ fontSize: 20, marginTop: 10 }}>Launch sale: {usd(VLX.price, 4)} per VLX</h2>
+        <h2 id="sale-h" style={{ fontSize: 18, marginTop: 8 }}>Launch sale: {usd(VLX.price, 4)} per VLX</h2>
         <p className="muted" style={{ fontSize: 14.5, marginTop: 6 }}>Buy at a fixed price for the first 10 days. Selling opens with the liquidity pool on 2 Jan 2027, 11:00 UTC; after that the price follows the pool.</p>
       </div>
       <div className="countdown" role="timer" aria-label="Time until selling opens">
@@ -97,16 +109,7 @@ function PriceCard() {
 
   return (
     <section className="card card--pad price-card" aria-labelledby="price-h">
-      <div className="price-card__top">
-        <div>
-          <h2 id="price-h" className="stat__label">VLX price</h2>
-          <div className="row" style={{ gap: 10, alignItems: 'baseline' }}><span className="price-card__value num">{usd(VLX.price, 4)}</span><span className="up num" style={{ fontSize: 14 }}>▲ 0.0% today</span></div>
-        </div>
-        <dl className="row" style={{ gap: 28 }}>
-          <div><dt className="stat__label">Liquidity</dt><dd className="stat__value num" style={{ fontSize: 22 }}>{usdCompact(VLX.liquidity)}</dd></div>
-          <div><dt className="stat__label">LP reserve</dt><dd className="stat__value num" style={{ fontSize: 22 }}>{usdCompact(VLX.lpReserve).replace('$', '')} VLX</dd></div>
-        </dl>
-      </div>
+      <h2 id="price-h" className="card__title">VLX price</h2>
       <div className="row between wrap" style={{ gap: 10, margin: '18px 0 6px' }}>
         <span className="faint num" style={{ fontSize: 13.5 }}>{fmt(start)} – {fmt(end)}</span>
         <div className="row" style={{ gap: 8 }}>
@@ -191,12 +194,11 @@ function Ticket() {
 function BuySell() {
   return (
     <>
-      <Faucet />
-      <Sale />
-      <div className="token-grid">
+      <div className="tk-trade">
+        <Ticket />
         <PriceCard />
-        <aside><Ticket /></aside>
       </div>
+      <Faucet />
     </>
   );
 }

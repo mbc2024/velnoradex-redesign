@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { CalendarDays, CalendarRange, ChevronDown, Clock, LayoutGrid, Rocket, SearchX, Timer } from 'lucide-react';
 import { FRAMES, MARKETS, type Category, type Frame, type Market } from '../data/mock';
-import { MarketCard, MarketDialog } from '../components/Markets';
+import { CAT_ICON, MarketCard, MarketDialog } from '../components/Markets';
 import { Empty } from '../components/ui';
 import { cx } from '../lib/format';
 
@@ -70,20 +70,23 @@ export default function Predict() {
   return (
     <>
       <h1 className="sr-only">Predict</h1>
-      <div className="pm-bar">
-        <div className="seg pm-sort" role="group" aria-label="Sort markets">
-          {(Object.keys(SORTS) as Sort[]).map((s) => (
-            <button key={s} aria-pressed={s === sort} onClick={() => set({ sort: s === 'trending' ? null : s })}>
-              {SORTS[s]}{s === 'live' && <span className="pm-count num">{liveCount}</span>}
+      {/* Category tiles */}
+      <nav className="pc-cats" aria-label="Category">
+        {MAIN.map((c) => {
+          const Icon = c === 'All' ? LayoutGrid : CAT_ICON[c];
+          const n = c === 'All' ? MARKETS.length : MARKETS.filter((m) => m.category === c).length;
+          return (
+            <button key={c} className="pc-cat" aria-pressed={c === cat} onClick={() => pickCat(c)}>
+              <span className="pc-cat__icon"><Icon aria-hidden="true" /></span>
+              <span className="pc-cat__label">{label(c)}</span>
+              <span className="pc-cat__n num">{n}</span>
             </button>
-          ))}
-        </div>
-        <nav className="pm-cats" aria-label="Category">
-          {MAIN.map((c) => <button key={c} className="pm-cat" aria-pressed={c === cat} onClick={() => pickCat(c)}>{label(c)}</button>)}
-        </nav>
+          );
+        })}
         <div className="pm-more" ref={moreRef}>
-          <button className={cx('pm-cat pm-cat--more', MORE.includes(cat) && 'on')} aria-haspopup="menu" aria-expanded={moreOpen} onClick={() => setMoreOpen((o) => !o)}>
-            {MORE.includes(cat) ? label(cat) : 'More'}<ChevronDown aria-hidden="true" />
+          <button className={cx('pc-cat', MORE.includes(cat) && 'on')} aria-pressed={MORE.includes(cat)} aria-haspopup="menu" aria-expanded={moreOpen} onClick={() => setMoreOpen((o) => !o)}>
+            <span className="pc-cat__icon"><ChevronDown aria-hidden="true" /></span>
+            <span className="pc-cat__label">{MORE.includes(cat) ? label(cat) : 'More'}</span>
           </button>
           {moreOpen && (
             <div className="menu" role="menu">
@@ -91,41 +94,48 @@ export default function Predict() {
             </div>
           )}
         </div>
-      </div>
+      </nav>
 
-      <div className={cx('pm-body', showFrames && 'with-side')}>
-        {showFrames && (
-          <aside className="pm-side" aria-label="Timeframe">
-            <button className="pm-side__item" aria-pressed={!frame} onClick={() => set({ t: null })}><LayoutGrid aria-hidden="true" />All</button>
-            {FRAMES.map((f) => {
-              const Icon = FRAME_ICON[f];
-              return <button key={f} className="pm-side__item" aria-pressed={frame === f} onClick={() => set({ t: f })}><Icon aria-hidden="true" />{f}</button>;
-            })}
-          </aside>
-        )}
-
-        <div className="pm-main">
-          <div className="pm-head">
-            <h2 className="pm-title">{title}</h2>
-            <div className="pm-topics" role="toolbar" aria-label="Topic">
-              <button className="pm-topic" aria-pressed={!topic} onClick={() => set({ topic: null })}>All</button>
-              {topics.map((t) => <button key={t} className="pm-topic" aria-pressed={topic === t} onClick={() => set({ topic: t })}>{t}</button>)}
-            </div>
+      {/* One filter panel: heading + topics on top, sort and timeframe below */}
+      <section className="pc-panel" aria-label="Filters">
+        <div className="pc-panel__top">
+          <h2 className="pc-title">{title}</h2>
+          <div className="pc-topics" role="toolbar" aria-label="Topic">
+            <button className="pc-topic" aria-pressed={!topic} onClick={() => set({ topic: null })}>All</button>
+            {topics.map((t) => <button key={t} className="pc-topic" aria-pressed={topic === t} onClick={() => set({ topic: t })}>{t}</button>)}
           </div>
-          <h3 className="pm-sub" aria-live="polite">{subTitle} <span className="faint num">{list.length}</span></h3>
-
-          {list.length ? (
-            <>
-              <div className="market-grid">{list.slice(0, shown).map((m) => <MarketCard key={m.id} m={m} onOpen={openMarket} />)}</div>
-              {shown < list.length && (
-                <div className="pm-more-row"><button className="btn btn--secondary btn--lg" onClick={() => setShown((n) => n + PAGE)}>Show more markets</button></div>
-              )}
-            </>
-          ) : (
-            <div className="card"><Empty icon={<SearchX />} title="No markets here yet" action={<button className="btn btn--secondary" onClick={() => set({ topic: null, t: null, sort: null })}>Clear filters</button>}>Try another timeframe or topic.</Empty></div>
-          )}
         </div>
-      </div>
+        <div className="pc-panel__bottom">
+          {showFrames && (
+            <div className="pc-frames" role="toolbar" aria-label="Timeframe">
+              <button className="pc-frame" aria-pressed={!frame} onClick={() => set({ t: null })}><LayoutGrid aria-hidden="true" />All</button>
+              {FRAMES.map((f) => {
+                const Icon = FRAME_ICON[f];
+                return <button key={f} className="pc-frame" aria-pressed={frame === f} onClick={() => set({ t: f })}><Icon aria-hidden="true" />{f}</button>;
+              })}
+            </div>
+          )}
+          <div className="seg pc-sort" role="group" aria-label="Sort markets">
+            {(Object.keys(SORTS) as Sort[]).map((s) => (
+              <button key={s} aria-pressed={s === sort} onClick={() => set({ sort: s === 'trending' ? null : s })}>
+                {s === 'live' && <span className="live-dot" aria-hidden="true" />}{SORTS[s]}{s === 'live' && <span className="pm-count num">{liveCount}</span>}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <h3 className="pm-sub" aria-live="polite">{subTitle} <span className="faint num">{list.length}</span></h3>
+      {list.length ? (
+        <>
+          <div className="market-grid">{list.slice(0, shown).map((m) => <MarketCard key={m.id} m={m} onOpen={openMarket} />)}</div>
+          {shown < list.length && (
+            <div className="pm-more-row"><button className="btn btn--secondary btn--lg" onClick={() => setShown((n) => n + PAGE)}>Show more markets</button></div>
+          )}
+        </>
+      ) : (
+        <div className="card"><Empty icon={<SearchX />} title="No markets here yet" action={<button className="btn btn--secondary" onClick={() => set({ topic: null, t: null, sort: null })}>Clear filters</button>}>Try another timeframe or topic.</Empty></div>
+      )}
 
       <MarketDialog market={open} initial={initial} onClose={() => set({ m: null })} />
     </>

@@ -23,7 +23,7 @@ export default function Landing() {
       <TeamAndWithdraw />
       <Start />
       <section className="section section--alt" id="faq" aria-labelledby="faq-h">
-        <div className="section__in faq-split">
+        <div className="section__in narrow faq-center">
           <h2 id="faq-h" className="section__title">Questions</h2>
           <div className="faq">
             {FAQ.map(([q, a]) => (
@@ -34,7 +34,7 @@ export default function Landing() {
       </section>
       <section className="section">
         <div className="section__in">
-          <div className="cta">
+          <div className="cta cta--center">
             <div>
               <h2>Got an invite?</h2>
               <p>Connect your wallet and buy your first VLX from $1.</p>
@@ -182,25 +182,21 @@ function Steps() {
 function Plans() {
   return (
     <section className="section" aria-labelledby="plans-h">
-      <div className="section__in split">
-        <div>
+      <div className="section__in">
+        <div className="center-head">
           <h2 id="plans-h" className="section__title">Stake on the plan that fits you</h2>
           <p className="section__lead">Daily rates are targets, not promises. They are paid from the rewards reserve, and the app always shows what the reserve is paying today.</p>
         </div>
-        <div className="card plan-table">
-          <table className="table">
-            <thead><tr><th>Plan</th><th>Lock</th><th className="r">Target a day</th></tr></thead>
-            <tbody>
-              {PLANS.map((x) => (
-                <tr key={x.id}>
-                  <td><strong>{x.name}</strong></td>
-                  <td className="muted">{x.lock}</td>
-                  <td className="r"><span className="plan-rate num">{x.rate.toFixed(1)}%</span><span className="plan-bar" aria-hidden="true"><span style={{ width: `${x.rate * 100}%` }} /></span></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ol className="pillars" aria-label="Plans: lock and target a day">
+          {PLANS.map((x) => (
+            <li key={x.id} className="pillar">
+              <span className="pillar__rate num">{x.rate.toFixed(1)}%<small>target a day</small></span>
+              <span className="pillar__bar" style={{ height: `${40 + x.rate * 110}px` }} aria-hidden="true" />
+              <strong>{x.name}</strong>
+              <span className="faint">{x.lock}</span>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );
@@ -209,34 +205,39 @@ function Plans() {
 function TeamAndWithdraw() {
   const icons = [<Users key="u" />, <Sparkles key="s" />, <Gem key="g" />, <Layers key="l" />];
   return (
-    <section className="section section--alt" aria-label="Team rewards and withdrawals">
-      <div className="section__in tw-split">
-        <div>
+    <>
+      <section className="section section--alt" aria-labelledby="team-h">
+        <div className="section__in">
           <h2 id="team-h" className="section__title">Grow a team, share the rewards</h2>
-          <ul className="team-list">
+          <ol className="team-grid">
             {TEAM_REWARDS.map((t, i) => (
-              <li key={t.title}>
+              <li key={t.title} className="team-tile">
                 <span className="bento__icon">{icons[i]}</span>
-                <div><h3>{t.title}</h3><p className="muted">{t.body}</p></div>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <h2 id="wd-h" className="section__title">Withdraw on your terms</h2>
-          <p className="section__lead">Choose how fast you want your rewards. The longer you wait, the less is deducted. Payouts arrive a little every day.</p>
-          <ol className="wd-steps wd-steps--land">
-            {WITHDRAW_STEPS.map((w) => (
-              <li key={w.days} className={cx('wd-step', w.fee === 0 && 'best')}>
-                <span className="faint">{w.label}</span>
-                <strong className="num">{w.fee === 0 ? 'None' : `${w.fee}%`}</strong>
+                <h3>{t.title}</h3>
+                <p className="muted">{t.body}</p>
               </li>
             ))}
           </ol>
-          <p className="hint" style={{ marginTop: 12 }}>Deducted from the amount you withdraw.</p>
         </div>
-      </div>
-    </section>
+      </section>
+      <section className="section" aria-labelledby="wd-h">
+        <div className="section__in split">
+          <div>
+            <h2 id="wd-h" className="section__title">Withdraw on your terms</h2>
+            <p className="section__lead">Choose how fast you want your rewards. The longer you wait, the less is deducted. Payouts arrive a little every day.</p>
+            <p className="hint" style={{ marginTop: 14 }}>Deducted from the amount you withdraw.</p>
+          </div>
+          <ol className="stairs" aria-label="Deduction by waiting time">
+            {WITHDRAW_STEPS.map((w, i) => (
+              <li key={w.days} className={cx('stair', w.fee === 0 && 'best')} style={{ height: `${70 + i * 34}px` }}>
+                <strong className="num">{w.fee === 0 ? 'None' : `${w.fee}%`}</strong>
+                <span>{w.label}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    </>
   );
 }
 
